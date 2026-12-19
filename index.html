@@ -160,7 +160,7 @@ body.hasbar{padding-bottom:76px}
 .vp{display:flex;flex-direction:column;gap:4px}
 .tot{font:800 20px/1.4 "Schibsted Grotesk","Noto Sans TC",sans-serif;margin:16px 0 4px;color:var(--deep)}
 form.order{display:grid;gap:14px;max-width:560px;margin-top:8px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px 16px}
-form.order label{font-weight:500;color:var(--navy)}
+form.order label{font-weight:500;color:var(--navy)}.store .sl7{display:block;font-weight:500;color:var(--navy)}.store .emap{display:inline-block;margin:6px 0 8px;font-size:14px;color:var(--brand);font-weight:500;text-decoration:underline;text-underline-offset:3px}.store .st2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 form.order input,form.order textarea,.spec input{font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--tint2);color:var(--ink);min-height:46px;width:100%;margin-top:6px;transition:border-color .15s,box-shadow .15s}
 form.order input:focus,form.order textarea:focus,.spec input:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(26,95,180,.15)}
 form.order small{color:var(--mute);font-weight:400}
@@ -321,7 +321,7 @@ function cartView(){
   <form class="order" id="of" novalidate>
   <label for="fn">全名<input id="fn" autocomplete="name" required></label>
   <label for="ph">手機<input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912345678" required></label>
-  <label for="st">7-11 取貨門市 <small>請寫店名和店號</small><input id="st" placeholder="例：站前門市（店號 123456）" required></label>
+  <div class="store"><span class="sl7">7-11 取貨門市</span><a class="emap" href="https://emap.pcsc.com.tw/ecmap/default.aspx" target="_blank" rel="noopener">查詢門市店名和店號（7-11 電子地圖）↗</a><div class="st2"><label for="st">門市店名<input id="st" placeholder="例：站前" required></label><label for="sn">店號 <small>6 碼數字</small><input id="sn" inputmode="numeric" maxlength="6" placeholder="例：123456" required></label></div></div>
   <label for="nt">備註 <small>選填</small><textarea id="nt" rows="2"></textarea></label>
   <p class="err" id="er" role="alert"></p>
   <button class="go" type="submit">產生訂單</button>
@@ -343,10 +343,12 @@ function order(){
   const er=document.getElementById('er'),v=i=>document.getElementById(i).value.trim();
   const ks=Object.keys(cart);
   if(!ks.length){er.textContent='購物車還是空的';return}
-  const fn=v('fn'),ph=v('ph').replace(/[\s-]/g,''),st=v('st'),nt=v('nt');
+  const fn=v('fn'),ph=v('ph').replace(/[\s-]/g,''),sn=v('sn').replace(/\s/g,''),nt=v('nt');let st=v('st').replace(/門市$/,'');
   if(!fn){er.textContent='請填全名';return}
   if(!/^09\d{8}$/.test(ph)){er.textContent='請填 09 開頭的 10 碼手機號碼';return}
-  if(!st){er.textContent='請填 7-11 取貨門市';return}
+  if(!st){er.textContent='請填 7-11 門市店名';return}
+  if(!/^\d{6}$/.test(sn)){er.textContent='請填 6 碼數字的 7-11 店號（可按「查詢門市」用電子地圖查）';return}
+  st=`${st}門市（店號 ${sn}）`;
   const miss=ks.filter(k=>{const{it,unit}=ent(k);return unit===null&&(it.v||!(cart[k].s||'').trim())});
   if(miss.length){er.textContent='有商品還沒選規格';return}
   er.textContent='';

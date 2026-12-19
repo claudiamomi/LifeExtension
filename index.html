@@ -267,7 +267,7 @@ const price=it=>{if(!it.p)return '<span class="pr q">價格請洽賣場</span>';
 const vprice=v=>{const o=off({p:fmt(v.p),p0:fmt(v.p0)});return `<span class="pr">NT$${fmt(v.p)}</span>${o?`<span class="was"><s>原價 NT$${fmt(v.p0)}</s><em>${o}</em></span>`:''}`};
 const card=(it,rank)=>`<article class="card">${pic(it,1)}${rank?`<span class="rk">${rank}</span>`:''}${it.so?'<span class="so">已售完</span>':''}<div class="tx"><span class="br">${esc(it.b||'')}</span><span class="nm">${esc(it.n)}</span>${it.v?`<span class="vp">${vprice(it.v[0])}</span><select class="vs" data-vk="${it.k}" aria-label="選擇規格">${it.v.map((v,j)=>`<option value="${j}">${esc(v.s)}</option>`).join('')}</select>`:price(it)}${it.so?'':`<button class="add" type="button" data-k="${it.k}">加入購物車</button>`}</div></article>`;
 const byCat={};LIVE.forEach(it=>{(byCat[it.c]??=[]).push(it)});
-const BR=[['le','Life Extension','logo-le.png',1],['nc','Nutricost','logo-nc.png',1],['pf','PrimaForce','logo-pf.png',1],['sw','Sparkle Wellness','logo-sw.png',1]];
+const BR=[['le','Life Extension','logo-le.png',1],['nc','Nutricost','logo-nc.png?v=2',1],['pf','PrimaForce','logo-pf.png',1],['sw','Sparkle Wellness','logo-sw.png',1]];
 BR.forEach(([k,b])=>{name[k]=b+' 品牌專區';byCat[k]=LIVE.filter(it=>it.b===b)});
 const all=[...BR.map(x=>x[0]),...ids];
 all.forEach(c=>byCat[c].sort((a,b)=>b.s-a.s));

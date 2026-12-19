@@ -118,7 +118,9 @@ const fmt=n=>n.toLocaleString('en-US');
 let cart={};try{cart=JSON.parse(localStorage.getItem('catalog-cart-v1'))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem('catalog-cart-v1',JSON.stringify(cart))}catch(e){}};
 const cnt=()=>Object.values(cart).reduce((a,c)=>a+c.q,0);
-function sums(){let t=0,open=0;for(const[k,c]of Object.entries(cart)){const it=D.items[k];if(it.p.includes('–'))open++;else t+=num(it.p)*c.q}return{t,open}}
+/* 運費：商品金額滿 FREE_SHIP 免運，未滿收 SHIP_FEE（賣貨便）。多規格商品先用最低價計入門檻。 */
+const FREE_SHIP=1500,SHIP_FEE=38;
+function sums(){let t=0,lo=0,open=0;for(const[k,c]of Object.entries(cart)){const it=D.items[k];if(it.p.includes('–')){open++;lo+=num(it.p.split('–')[0])*c.q}else t+=num(it.p)*c.q}const base=t+lo,ship=base>=FREE_SHIP?0:SHIP_FEE;return{t,lo,open,ship,gap:Math.max(0,FREE_SHIP-base),total:t+ship}}
 function refresh(){const n=cnt(),{t,open}=sums();document.getElementById('cc').textContent=n;const bar=document.getElementById('bar');const show=n>0&&location.hash!=='#cart';bar.hidden=!show;document.body.classList.toggle('hasbar',show);document.getElementById('bt').textContent=`已選 ${n} 件・NT$${fmt(t)}${open?`＋${open} 樣依規格`:''}`;document.querySelectorAll('.add[data-k]').forEach(b=>{const c=cart[b.dataset.k];b.classList.toggle('in',!!c);b.textContent=c?`已加入 ×${c.q}，再加一件`:'加入購物車'})}
 const name=Object.fromEntries(D.cats);
 const ids=D.cats.map(c=>c[0]);
@@ -152,11 +154,11 @@ function home(){
   ${res?'':`<div class="wrap"><h2>品牌專區</h2><p class="sub">點品牌看該品牌全部商品</p><div class="logos">${BR.map(([k,b,f,a])=>`<a class="lg" href="#${k}">${f?`<img src="${f}" alt="${b}">`:`<b class="bn">${b}</b>`}<small>${a?'授權經銷・':''}${byCat[k].length} 樣商品</small></a>`).join('')}</div></div>`}
   <div class="wrap">${res?`<h2>搜尋「${esc(q)}」：${res.length} 樣</h2>${res.length?`<div class="grid">${res.map(it=>card(it)).join('')}</div>`:'<p class="empty">找不到這樣商品，換個關鍵字試試，或直接私訊我們詢問。</p>'}`:`<h2>商品分類</h2><div class="cats">${ids.map(c=>`<a class="cat" href="#${c}"><div class="th" style="${th(byCat[c][0].i)}"></div><div><b>${esc(name[c])}</b><small>${byCat[c].length} 樣</small></div></a>`).join('')}</div>`}</div>
   ${res?'':`<section class="band"><div class="wrap"><h2>熱銷前 20 名</h2><div class="rail">${D.hot.map((k,j)=>card(D.items[k],j+1)).join('')}</div></div></section>`}
-  <div class="wrap"><p class="note">本目錄商品皆為食品，非藥品，無醫療效能。價格與庫存以 LINE 確認為準。</p></div>`;
+  <div class="wrap"><p class="note">本目錄商品皆為食品，非藥品，無醫療效能。價格與庫存以 LINE 確認為準。商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。付款方式只有 7-11 取貨付款，不提供刷卡。</p></div>`;
 }
 function cat(c){
   app.innerHTML=`<section class="chead"><div class="wrap"><a class="back" href="#">← 全部分類</a><h1>${esc(name[c])}</h1><div>${byCat[c].length} 樣商品，依熱銷排序</div><a class="buy" href="#cart">查看購物車・結帳</a></div></section>
-  <div class="wrap"><nav class="chips" aria-label="分類">${all.map(x=>`<a href="#${x}"${x===c?' aria-current="page"':''}>${esc(name[x])}</a>`).join('')}</nav><h2 style="margin-top:16px">全部商品</h2><div class="grid">${byCat[c].map(it=>card(it)).join('')}</div><p class="note">本目錄商品皆為食品，非藥品，無醫療效能。價格與庫存以 LINE 確認為準。</p></div>`;
+  <div class="wrap"><nav class="chips" aria-label="分類">${all.map(x=>`<a href="#${x}"${x===c?' aria-current="page"':''}>${esc(name[x])}</a>`).join('')}</nav><h2 style="margin-top:16px">全部商品</h2><div class="grid">${byCat[c].map(it=>card(it)).join('')}</div><p class="note">本目錄商品皆為食品，非藥品，無醫療效能。價格與庫存以 LINE 確認為準。商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。付款方式只有 7-11 取貨付款，不提供刷卡。</p></div>`;
   document.querySelector('.chips [aria-current]')?.scrollIntoView({inline:'center',block:'nearest'});
 }
 function cartView(){
@@ -181,8 +183,8 @@ function cartView(){
 function lines(){
   const el=document.getElementById('lines');const ks=Object.keys(cart);
   if(!ks.length){el.innerHTML='<p class="empty">購物車是空的，<a href="#">回去挑商品</a>。</p>';return}
-  const {t,open}=sums();
-  el.innerHTML=ks.map(k=>{const it=D.items[k],c=cart[k],rg=it.p.includes('–');return `<div class="line"><div class="th" style="${th(it.i)}"></div><div><b>${esc(it.n)}</b><span class="pr">NT$${esc(it.p)}${rg?'（依規格）':''}</span>${rg?`<label class="spec">要哪個規格？<input data-spec="${k}" value="${esc(c.s||'')}" placeholder="例：400mg 60顆"></label>`:''}<div class="qty"><button type="button" data-dec="${k}" aria-label="減一件">−</button><span>${c.q}</span><button type="button" data-inc="${k}" aria-label="加一件">+</button><button type="button" class="rm" data-rm="${k}">移除</button></div></div></div>`}).join('')+`<p class="tot">商品合計 NT$${fmt(t)}</p>${open?`<p class="sub">另有 ${open} 樣有多種規格，價格等我們依規格確認。</p>`:''}`;
+  const {t,open,ship,gap,total}=sums();
+  el.innerHTML=ks.map(k=>{const it=D.items[k],c=cart[k],rg=it.p.includes('–');return `<div class="line"><div class="th" style="${th(it.i)}"></div><div><b>${esc(it.n)}</b><span class="pr">NT$${esc(it.p)}${rg?'（依規格）':''}</span>${rg?`<label class="spec">要哪個規格？<input data-spec="${k}" value="${esc(c.s||'')}" placeholder="例：400mg 60顆"></label>`:''}<div class="qty"><button type="button" data-dec="${k}" aria-label="減一件">−</button><span>${c.q}</span><button type="button" data-inc="${k}" aria-label="加一件">+</button><button type="button" class="rm" data-rm="${k}">移除</button></div></div></div>`}).join('')+`<p class="sub" style="margin-top:14px">商品合計 NT$${fmt(t)}${open?`＋${open} 樣多規格商品（待確認）`:''}<br>運費 ${ship?`NT$${SHIP_FEE}`:'免運'}</p><p class="tot">應付總額 NT$${fmt(total)}${open?'＋待確認商品':''}</p>${gap?`<p class="sub">再買 NT$${fmt(gap)} 就免運</p>`:''}${open?`<p class="sub">多規格商品價格等我們依規格確認，先用最低價計算免運門檻。</p>`:''}<p class="sub">運費規則：商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。<br>付款方式：7-11 取貨付款，不提供刷卡。</p>`;
 }
 function order(){
   const er=document.getElementById('er'),v=i=>document.getElementById(i).value.trim();
@@ -195,9 +197,9 @@ function order(){
   const miss=ks.filter(k=>D.items[k].p.includes('–')&&!(cart[k].s||'').trim());
   if(miss.length){er.textContent='有商品還沒填規格';return}
   er.textContent='';
-  const {t,open}=sums();
+  const {t,open,ship,total}=sums();
   const L=ks.map((k,j)=>{const it=D.items[k],c=cart[k];return it.p.includes('–')?`${j+1}. ${it.n}\n   規格：${c.s.trim()}　× ${c.q}（價格待確認）`:`${j+1}. ${it.n}\n   NT$${it.p} × ${c.q} ＝ NT$${fmt(num(it.p)*c.q)}`});
-  const text=`【商品訂購單】\n${L.join('\n')}\n\n商品合計：NT$${fmt(t)}${open?`（另有 ${open} 樣價格待確認）`:''}\n\n全名：${fn}\n手機：${ph}\n7-11 取貨門市：${st}${nt?`\n備註：${nt}`:''}`;
+  const text=`【商品訂購單】\n${L.join('\n')}\n\n商品合計：NT$${fmt(t)}${open?`（另有 ${open} 樣價格待確認）`:''}\n運費：${ship?`NT$${SHIP_FEE}`:'免運'}\n應付總額：NT$${fmt(total)}${open?'＋待確認商品':''}\n付款方式：7-11 取貨付款\n\n全名：${fn}\n手機：${ph}\n7-11 取貨門市：${st}${nt?`\n備註：${nt}`:''}`;
   document.getElementById('ot').textContent=text;
   const ln=document.getElementById('ln');if(ln)ln.href=`https://line.me/R/oaMessage/${encodeURIComponent(LINE_ID)}/?${encodeURIComponent(text)}`;
   const o=document.getElementById('out');o.hidden=false;o.scrollIntoView({block:'start'});

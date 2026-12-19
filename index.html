@@ -153,7 +153,11 @@ body.hasbar{padding-bottom:76px}
 .qty .rm{font-size:14px;margin-left:auto;color:var(--mute);background:none;border-color:transparent}
 .qty span{min-width:28px;text-align:center;font-weight:700}
 .spec{display:block;margin-top:6px;font-size:14px;color:var(--mute)}
-.spec input{display:block;width:100%;margin-top:4px}
+.spec input,.spec select{display:block;width:100%;margin-top:4px}
+.vs,.spec select{font-size:14px;min-height:40px;padding:6px 32px 6px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--tint2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a5fb4' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/14px;color:var(--ink);-webkit-appearance:none;appearance:none;cursor:pointer;width:100%}
+.vs{margin-top:6px}
+.vs:focus,.spec select:focus{outline:none;border-color:var(--brand);background-color:#fff;box-shadow:0 0 0 3px rgba(26,95,180,.15)}
+.vp{display:flex;flex-direction:column;gap:4px}
 .tot{font:800 20px/1.4 "Schibsted Grotesk","Noto Sans TC",sans-serif;margin:16px 0 4px;color:var(--deep)}
 form.order{display:grid;gap:14px;max-width:560px;margin-top:8px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px 16px}
 form.order label{font-weight:500;color:var(--navy)}
@@ -212,14 +216,41 @@ D.items.forEach((it,k)=>it.k=k);
 const LIVE=D.items.filter(it=>!it.off);
 const num=s=>Number(String(s).replace(/,/g,''));
 const fmt=n=>n.toLocaleString('en-US');
+/* 多規格商品：key 是商品的 i，值是 [規格名稱, 原價]。原價取自蝦皮成本系統的「CC 售價」，網站售價＝原價 × 0.95（四捨五入）。
+   第一個規格是商品卡預設選到的。改價格只要改這裡，商品卡上的價格範圍會自動重算。 */
+const SALE=0.95;
+const SPEC={
+ 8:[["200mg 30顆",1100],["400mg 30顆",1300],["400mg 60顆",1900]],
+ 34:[["番紅花＋蝦青素 60粒",1200],["番紅花（無蝦青素）60粒",890]],
+ 74:[["原味 50份",2300],["海洋魚膠原 50份",2500]],
+ 153:[["2,500mg 240錠",1600],["3,000mg 240顆膠囊",1450]],
+ 158:[["25mg 100顆",800],["100mg 60顆",950]],
+ 191:[["膠囊 1000mg 180顆",1000],["粉劑 200克",1200]],
+ 196:[["膠囊 180顆",1262],["粉劑 120克",890]],
+ 201:[["200克",980],["500克",1350]],
+ 213:[["500克",1550],["1公斤",1950]],
+ 235:[["100mg",950],["300mg",1650]],
+ 239:[["10mg",800],["20mg",1100]],
+ 269:[["草飼牛肝",2200],["草飼牛脾",2680]],
+ 292:[["100微克",800],["200微克",900]],
+ 300:[["膠囊 60粒",990],["粉劑",1050]],
+ 303:[["120粒",1250],["240粒",1850]],
+ 316:[["90顆",2180],["180顆",3600]]
+};
+D.items.forEach(it=>{const s=SPEC[it.i];if(!s)return;it.v=s.map(([n,p0])=>({s:n,p0,p:Math.round(p0*SALE)}));const r=a=>{const lo=Math.min(...a),hi=Math.max(...a);return lo===hi?fmt(lo):`${fmt(lo)}–${fmt(hi)}`};it.p=r(it.v.map(v=>v.p));it.p0=r(it.v.map(v=>v.p0))});
+/* 購物車的 key：一般商品是 "商品編號"，多規格商品是 "商品編號:規格順序"（例如 "8:2"）。沒選規格的多規格商品 unit 是 null。 */
+const ent=key=>{const[k,vi]=String(key).split(':');const it=D.items[k];if(!it)return{};const v=it.v&&vi!==undefined?it.v[vi]:null;const unit=v?v.p:(it.v||!it.p||it.p.includes('–'))?null:num(it.p);return{k,vi,it,v,unit}};
+const minP=it=>it.v?Math.min(...it.v.map(v=>v.p)):num(String(it.p).split('–')[0]);
 let cart={};try{cart=JSON.parse(localStorage.getItem('catalog-cart-v1'))||{}}catch(e){}
-for(const k of Object.keys(cart))if(!D.items[k]||D.items[k].off)delete cart[k];
+for(const key of Object.keys(cart)){const{it,vi,v}=ent(key);if(!it||it.off||(vi!==undefined&&!v))delete cart[key]}
 const save=()=>{try{localStorage.setItem('catalog-cart-v1',JSON.stringify(cart))}catch(e){}};
 const cnt=()=>Object.values(cart).reduce((a,c)=>a+c.q,0);
-/* 運費：商品金額滿 FREE_SHIP 免運，未滿收 SHIP_FEE（賣貨便）。多規格商品先用最低價計入門檻。 */
+/* 運費：商品金額滿 FREE_SHIP 免運，未滿收 SHIP_FEE（賣貨便）。還沒選規格的商品先用最低價計入門檻。 */
 const FREE_SHIP=1500,SHIP_FEE=38;
-function sums(){let t=0,lo=0,open=0;for(const[k,c]of Object.entries(cart)){const it=D.items[k];if(it.p.includes('–')){open++;lo+=num(it.p.split('–')[0])*c.q}else t+=num(it.p)*c.q}const base=t+lo,ship=base>=FREE_SHIP?0:SHIP_FEE;return{t,lo,open,ship,gap:Math.max(0,FREE_SHIP-base),total:t+ship}}
-function refresh(){const n=cnt(),{t,open}=sums();document.getElementById('cc').textContent=n;const bar=document.getElementById('bar');const show=n>0&&location.hash!=='#cart';bar.hidden=!show;document.body.classList.toggle('hasbar',show);document.getElementById('bt').textContent=`已選 ${n} 件・NT$${fmt(t)}${open?`＋${open} 樣依規格`:''}`;document.querySelectorAll('.add[data-k]').forEach(b=>{const c=cart[b.dataset.k];b.classList.toggle('in',!!c);b.textContent=c?`已加入 ×${c.q}，再加一件`:'加入購物車'})}
+function sums(){let t=0,lo=0,open=0;for(const[key,c]of Object.entries(cart)){const{it,unit}=ent(key);if(unit===null){open++;lo+=minP(it)*c.q}else t+=unit*c.q}const base=t+lo,ship=base>=FREE_SHIP?0:SHIP_FEE;return{t,lo,open,ship,gap:Math.max(0,FREE_SHIP-base),total:t+ship}}
+/* 商品卡上「加入購物車」對應的 key：有規格選單就帶上選到的規格 */
+const cardKey=b=>{const s=b.closest('.card')?.querySelector('select.vs');return s?`${b.dataset.k}:${s.value}`:b.dataset.k};
+function refresh(){const n=cnt(),{t,open}=sums();document.getElementById('cc').textContent=n;const bar=document.getElementById('bar');const show=n>0&&location.hash!=='#cart';bar.hidden=!show;document.body.classList.toggle('hasbar',show);document.getElementById('bt').textContent=`已選 ${n} 件・NT$${fmt(t)}${open?`＋${open} 樣待選規格`:''}`;document.querySelectorAll('.add[data-k]').forEach(b=>{const c=cart[cardKey(b)];b.classList.toggle('in',!!c);b.textContent=c?`已加入 ×${c.q}，再加一件`:'加入購物車'})}
 const name=Object.fromEntries(D.cats);
 const ids=D.cats.map(c=>c[0]);
 const th=i=>{const s=Math.floor(i/80),k=i%80;return `background-image:url(p${s}.jpg);background-position:${(k%10)/9*100}% ${Math.floor(k/10)/7*100}%`};
@@ -228,7 +259,9 @@ const pic=(it,label)=>{const a=label?` role="img" aria-label="${esc(it.n)}"`:'';
 /* 折扣：用原價 p0 和售價 p 的最低價算折數，例如 0.95 → 95折、0.9 → 9折 */
 const off=it=>{if(!it.p0||it.p0===it.p)return '';const r=Math.round(num(it.p.split('–')[0])/num(it.p0.split('–')[0])*100);return r>0&&r<100?(r%10?r:r/10)+'折':''};
 const price=it=>{if(!it.p)return '<span class="pr q">價格請洽賣場</span>';const o=off(it);return `<span class="pr">NT$${esc(it.p)}</span>${o?`<span class="was"><s>原價 NT$${esc(it.p0)}</s><em>${o}</em></span>`:''}`};
-const card=(it,rank)=>`<article class="card">${pic(it,1)}${rank?`<span class="rk">${rank}</span>`:''}${it.so?'<span class="so">已售完</span>':''}<div class="tx"><span class="br">${esc(it.b||'')}</span><span class="nm">${esc(it.n)}</span>${price(it)}${it.so?'':`<button class="add" type="button" data-k="${it.k}">加入購物車</button>`}</div></article>`;
+/* 多規格商品卡：價格顯示選到的規格，下面是規格下拉選單 */
+const vprice=v=>{const o=off({p:fmt(v.p),p0:fmt(v.p0)});return `<span class="pr">NT$${fmt(v.p)}</span>${o?`<span class="was"><s>原價 NT$${fmt(v.p0)}</s><em>${o}</em></span>`:''}`};
+const card=(it,rank)=>`<article class="card">${pic(it,1)}${rank?`<span class="rk">${rank}</span>`:''}${it.so?'<span class="so">已售完</span>':''}<div class="tx"><span class="br">${esc(it.b||'')}</span><span class="nm">${esc(it.n)}</span>${it.v?`<span class="vp">${vprice(it.v[0])}</span><select class="vs" data-vk="${it.k}" aria-label="選擇規格">${it.v.map((v,j)=>`<option value="${j}">${esc(v.s)}</option>`).join('')}</select>`:price(it)}${it.so?'':`<button class="add" type="button" data-k="${it.k}">加入購物車</button>`}</div></article>`;
 const byCat={};LIVE.forEach(it=>{(byCat[it.c]??=[]).push(it)});
 const BR=[['le','Life Extension','logo-le.png',1],['nc','Nutricost','logo-nc.png',1],['pf','PrimaForce','logo-pf.png',1],['sw','Sparkle Wellness','logo-sw.png',1]];
 BR.forEach(([k,b])=>{name[k]=b+' 品牌專區';byCat[k]=LIVE.filter(it=>it.b===b)});
@@ -287,7 +320,7 @@ function lines(){
   const el=document.getElementById('lines');const ks=Object.keys(cart);
   if(!ks.length){el.innerHTML='<p class="empty">購物車是空的，<a href="#">回去挑商品</a>。</p>';return}
   const {t,open,ship,gap,total}=sums();
-  el.innerHTML=ks.map(k=>{const it=D.items[k],c=cart[k],rg=it.p.includes('–');return `<div class="line">${pic(it)}<div><b>${esc(it.n)}</b><span class="pr">NT$${esc(it.p)}${rg?'（依規格）':''}</span>${rg?`<label class="spec">要哪個規格？<input data-spec="${k}" value="${esc(c.s||'')}" placeholder="例：400mg 60顆"></label>`:''}<div class="qty"><button type="button" data-dec="${k}" aria-label="減一件">−</button><span>${c.q}</span><button type="button" data-inc="${k}" aria-label="加一件">+</button><button type="button" class="rm" data-rm="${k}">移除</button></div></div></div>`}).join('')+`<p class="sub" style="margin-top:14px">商品合計 NT$${fmt(t)}${open?`＋${open} 樣多規格商品（待確認）`:''}<br>運費 ${ship?`NT$${SHIP_FEE}`:'免運'}</p><p class="tot">應付總額 NT$${fmt(total)}${open?'＋待確認商品':''}</p>${gap?`<p class="sub">再買 NT$${fmt(gap)} 就免運</p>`:''}${open?`<p class="sub">多規格商品價格等我們依規格確認，先用最低價計算免運門檻。</p>`:''}<p class="sub">運費規則：商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。<br>付款方式：7-11 取貨付款，不提供刷卡。</p>`;
+  el.innerHTML=ks.map(k=>{const{it,v,vi,unit}=ent(k),c=cart[k];const spec=it.v?`<label class="spec">規格<select data-cs="${k}">${vi===undefined?'<option value="" selected disabled>請選擇規格</option>':''}${it.v.map((x,j)=>`<option value="${j}"${String(j)===vi?' selected':''}>${esc(x.s)}・NT$${fmt(x.p)}</option>`).join('')}</select></label>`:unit===null?`<label class="spec">要哪個規格？<input data-spec="${k}" value="${esc(c.s||'')}" placeholder="例：400mg 60顆"></label>`:'';return `<div class="line">${pic(it)}<div><b>${esc(it.n)}</b><span class="pr">${unit!==null?`NT$${fmt(unit)}${c.q>1?` × ${c.q} ＝ NT$${fmt(unit*c.q)}`:''}`:`NT$${esc(it.p)}（依規格）`}</span>${spec}<div class="qty"><button type="button" data-dec="${k}" aria-label="減一件">−</button><span>${c.q}</span><button type="button" data-inc="${k}" aria-label="加一件">+</button><button type="button" class="rm" data-rm="${k}">移除</button></div></div></div>`}).join('')+`<p class="sub" style="margin-top:14px">商品合計 NT$${fmt(t)}${open?`＋${open} 樣還沒選規格`:''}<br>運費 ${ship?`NT$${SHIP_FEE}`:'免運'}</p><p class="tot">應付總額 NT$${fmt(total)}${open?'＋未選規格商品':''}</p>${gap?`<p class="sub">再買 NT$${fmt(gap)} 就免運</p>`:''}${open?`<p class="sub">請先幫每樣商品選好規格，才能算出總額。</p>`:''}<p class="sub">運費規則：商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。<br>付款方式：7-11 取貨付款，不提供刷卡。</p>`;
 }
 function order(){
   const er=document.getElementById('er'),v=i=>document.getElementById(i).value.trim();
@@ -297,22 +330,27 @@ function order(){
   if(!fn){er.textContent='請填全名';return}
   if(!/^09\d{8}$/.test(ph)){er.textContent='請填 09 開頭的 10 碼手機號碼';return}
   if(!st){er.textContent='請填 7-11 取貨門市';return}
-  const miss=ks.filter(k=>D.items[k].p.includes('–')&&!(cart[k].s||'').trim());
-  if(miss.length){er.textContent='有商品還沒填規格';return}
+  const miss=ks.filter(k=>{const{it,unit}=ent(k);return unit===null&&(it.v||!(cart[k].s||'').trim())});
+  if(miss.length){er.textContent='有商品還沒選規格';return}
   er.textContent='';
   const {t,open,ship,total}=sums();
-  const L=ks.map((k,j)=>{const it=D.items[k],c=cart[k];return it.p.includes('–')?`${j+1}. ${it.n}\n   規格：${c.s.trim()}　× ${c.q}（價格待確認）`:`${j+1}. ${it.n}\n   NT$${it.p} × ${c.q} ＝ NT$${fmt(num(it.p)*c.q)}`});
+  const L=ks.map((k,j)=>{const{it,v,unit}=ent(k),c=cart[k];return unit===null?`${j+1}. ${it.n}\n   規格：${c.s.trim()}　× ${c.q}（價格待確認）`:`${j+1}. ${it.n}${v?`\n   規格：${v.s}`:''}\n   NT$${fmt(unit)} × ${c.q} ＝ NT$${fmt(unit*c.q)}`});
   const text=`【商品訂購單】\n${L.join('\n')}\n\n商品合計：NT$${fmt(t)}${open?`（另有 ${open} 樣價格待確認）`:''}\n運費：${ship?`NT$${SHIP_FEE}`:'免運'}\n應付總額：NT$${fmt(total)}${open?'＋待確認商品':''}\n付款方式：7-11 取貨付款\n\n全名：${fn}\n手機：${ph}\n7-11 取貨門市：${st}${nt?`\n備註：${nt}`:''}`;
   document.getElementById('ot').textContent=text;
   const ln=document.getElementById('ln');if(ln)ln.href=`https://line.me/R/oaMessage/${encodeURIComponent(LINE_ID)}/?${encodeURIComponent(text)}`;
   const o=document.getElementById('out');o.hidden=false;o.scrollIntoView({block:'start'});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.k!==undefined){const c=cart[d.k]||{q:0,s:''};c.q++;cart[d.k]=c;save();refresh();return}
+  if(d.k!==undefined){const key=cardKey(b);const c=cart[key]||{q:0,s:''};c.q++;cart[key]=c;save();refresh();return}
   const k=d.inc??d.dec??d.rm;if(k===undefined)return;
   if(d.inc!==undefined)cart[k].q++;else if(d.dec!==undefined){cart[k].q--;if(cart[k].q<1)delete cart[k]}else delete cart[k];
   save();lines();refresh();document.getElementById('out')?.setAttribute('hidden','')});
 document.addEventListener('input',e=>{const k=e.target.dataset?.spec;if(k!==undefined&&cart[k]){cart[k].s=e.target.value;save()}});
+document.addEventListener('change',e=>{const t=e.target;
+  /* 商品卡換規格：更新價格和按鈕狀態 */
+  if(t.matches('select.vs')){const it=D.items[t.dataset.vk];t.closest('.card').querySelector('.vp').innerHTML=vprice(it.v[t.value]);refresh();return}
+  /* 購物車換規格：改成新規格的 key，和已有的同規格合併數量 */
+  if(t.matches('select[data-cs]')){const old=t.dataset.cs,nk=`${old.split(':')[0]}:${t.value}`;if(nk!==old){const c=cart[old];delete cart[old];if(cart[nk])cart[nk].q+=c.q;else cart[nk]={q:c.q,s:''}}save();lines();refresh();document.getElementById('out')?.setAttribute('hidden','')}});
 function route(){const h=location.hash.slice(1);if(h){q='';document.getElementById('q').value='';document.querySelectorAll('.qk button').forEach(b=>b.setAttribute('aria-pressed','false'))}if(h==='cart')cartView();else if(all.includes(h))cat(h);else home();refresh();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 addEventListener('claude:export',e=>e.detail.setRows('#app',LIVE.map(it=>({分類:name[it.c],品牌:it.b||'',商品:it.n,價格:it.p?'NT$'+it.p:'請洽賣場'}))));

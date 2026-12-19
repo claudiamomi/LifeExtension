@@ -15,13 +15,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 a{color:inherit}
 button,input{font:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-header.top{background:var(--em);color:#fff}
+header.top{background:var(--em);color:#fff;position:sticky;top:0;z-index:6}
+.sbar{padding-bottom:8px}
+.qk{display:flex;gap:8px;overflow-x:auto;padding-top:8px;scrollbar-width:none}
+.qk button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-size:14px;cursor:pointer}
+.qk button[aria-pressed=true]{background:#fff;color:#14338a}
 header.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
 .logo{font:800 18px/1.2 "Schibsted Grotesk","Noto Sans TC",sans-serif;text-decoration:none;color:#fff}
 .hero{background:var(--em);color:#fff;padding:8px 0 28px}
 .hero h1{font:900 clamp(30px,8vw,48px)/1.08 "Noto Sans TC",sans-serif;margin:0 0 10px}
 .hero p{margin:0 0 18px;max-width:34em;opacity:.95}
-.search{display:flex;background:#fff;border-radius:12px;overflow:hidden;max-width:560px}
+.search{display:flex;background:#fff;border-radius:12px;overflow:hidden;max-width:720px}
 .search input{flex:1;border:0;padding:12px 14px;font-size:16px;color:#111;background:#fff;min-height:48px}
 .search input:focus{outline:3px solid var(--sky);outline-offset:-3px}
 h2{font:900 22px/1.2 "Noto Sans TC",sans-serif;margin:28px 0 12px}
@@ -99,7 +103,7 @@ form.order small{color:var(--mute);font-weight:400}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="logo" href="#">美國保健食品｜授權經銷商品目錄</a><a class="cartlink" href="#cart">購物車 <b id="cc">0</b></a></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="#">美國保健食品｜授權經銷商品目錄</a><a class="cartlink" href="#cart">購物車 <b id="cc">0</b></a></div><div class="wrap sbar"><form class="search" role="search" id="sf"><input id="q" type="search" enterkeyhint="search" placeholder="搜尋商品、品牌或成分，例如 鎂、魚油、Nutricost" aria-label="搜尋商品"></form><div class="qk" aria-label="熱門搜尋"><button type="button" data-q="鎂">鎂</button><button type="button" data-q="魚油">魚油</button><button type="button" data-q="維生素">維生素</button><button type="button" data-q="膠原蛋白">膠原蛋白</button><button type="button" data-q="益生菌">益生菌</button><button type="button" data-q="葉黃素">葉黃素</button><button type="button" data-q="肌酸">肌酸</button><button type="button" data-q="NAD+">NAD+</button></div></div></header>
 <div id="bar" hidden><div class="wrap"><span id="bt"></span><a href="#cart">去結帳</a></div></div>
 <main id="app"><div class="wrap" style="padding:24px 16px">載入商品中…</div></main>
 <script>
@@ -128,16 +132,27 @@ const all=[...BR.map(x=>x[0]),...ids];
 all.forEach(c=>byCat[c].sort((a,b)=>b.s-a.s));
 const app=document.getElementById('app');
 let q='';
+const norm=s=>String(s).toLowerCase().normalize('NFKC').replace(/[\s\-_,，、・.®™()（）/]+/g,'').replace(/氨/g,'胺').replace(/維他命/g,'維生素').replace(/谷/g,'穀').replace(/酰/g,'醯').replace(/堿/g,'鹼').replace(/[台臺]/g,'台');
+const SYN=[['鎂','magnesium','mag'],['魚油','omega','fishoil','磷蝦油','krill'],['葉黃素','lutein','玉米黃質','zeaxanthin'],['膠原','collagen','膠原蛋白'],['益生菌','probiotic','florassist'],['輔酶','coq10','q10','泛醇','ubiquinol'],['薑黃','curcumin','turmeric'],['肌酸','creatine'],['維生素c','vitaminc','維c','vitc'],['維生素d','vitamind','d3'],['維生素b','vitaminb','b群','bcomplex','b12','b6'],['鋅','zinc'],['鐵','iron'],['鈣','calcium'],['硒','selenium'],['葉酸','folate','folic'],['穀胱甘肽','glutathione'],['南非醉茄','ashwagandha','ksm66'],['茶胺酸','theanine'],['白藜蘆醇','resveratrol'],['槲皮素','quercetin'],['nad','nmn','煙醯胺'],['蝦青素','astaxanthin'],['玻尿酸','hyaluronic'],['神經醯胺','ceramide'],['乳鐵蛋白','lactoferrin'],['松樹皮','pinebark','pycnogenol','碧蘿芷'],['藍莓','blueberry','山桑子','bilberry'],['黑醋栗','blackcurrant'],['生物素','biotin','生物維生素'],['精胺酸','arginine'],['瓜胺酸','citrulline'],['牛磺酸','taurine'],['麩醯胺酸','glutamine','穀醯胺'],['睡眠','sleep','褪黑'],['消化酶','enzyme','酵素'],['肌醇','inositol'],['瑪卡','maca'],['鋸棕櫚','sawpalmetto','palmetto']].map(g=>g.map(norm));
+D.items.forEach(it=>{it.h=norm(it.n+' '+(it.b||''))});
+function search(raw){
+  let terms=raw.split(/\s+/).map(norm).filter(Boolean);
+  if(!terms.length)return null;
+  if(terms.length>1){const one=search(raw.replace(/\s+/g,''));if(one&&one.length)return one}
+  const alts=terms.map(t=>{const set=new Set([t]);SYN.forEach(g=>{if(g.some(w=>w&&w.includes(t)))g.forEach(w=>set.add(w))});return [...set]});
+  return D.items.filter(it=>alts.every(a=>a.some(w=>it.h.includes(w)))).sort((a,b)=>b.s-a.s);
+}
+{const qi=document.getElementById('q');
+ document.getElementById('sf').addEventListener('submit',e=>{e.preventDefault();qi.blur()});
+ document.querySelector('.qk').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;qi.value=qi.value.trim()===b.dataset.q?'':b.dataset.q;qi.dispatchEvent(new Event('input'))});
+ qi.addEventListener('input',()=>{q=qi.value.trim();document.querySelectorAll('.qk button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.q===q)));if(location.hash&&location.hash!=='#'){location.hash=''}else{home();refresh()}});}
 function home(){
-  const res=q?D.items.filter(it=>(it.n+' '+(it.b||'')).toLowerCase().includes(q.toLowerCase())):null;
-  app.innerHTML=`<section class="hero"><div class="wrap"><h1>美國原裝・品牌授權<br>安心買到正品</h1><p>14 類、${D.items.length} 樣美國原裝保健品，點分類看商品和價格，有問題直接 LINE 我們。</p><form class="search" role="search"><input id="q" type="search" placeholder="搜尋商品名稱或品牌，例如 葉黃素" aria-label="搜尋商品" value="${esc(q)}"></form></div></section>
+  const res=q?search(q):null;
+  app.innerHTML=`<section class="hero"><div class="wrap"><h1>美國原裝・品牌授權<br>安心買到正品</h1><p>14 類、${D.items.length} 樣美國原裝保健品，點分類看商品和價格，有問題直接 LINE 我們。</p></div></section>
   ${res?'':`<div class="wrap"><h2>品牌專區</h2><p class="sub">點品牌看該品牌全部商品</p><div class="logos">${BR.map(([k,b,f,a])=>`<a class="lg" href="#${k}">${f?`<img src="${f}" alt="${b}">`:`<b class="bn">${b}</b>`}<small>${a?'授權經銷・':''}${byCat[k].length} 樣商品</small></a>`).join('')}</div></div>`}
   <div class="wrap">${res?`<h2>搜尋「${esc(q)}」：${res.length} 樣</h2>${res.length?`<div class="grid">${res.map(it=>card(it)).join('')}</div>`:'<p class="empty">找不到這樣商品，換個關鍵字試試，或直接私訊我們詢問。</p>'}`:`<h2>商品分類</h2><div class="cats">${ids.map(c=>`<a class="cat" href="#${c}"><div class="th" style="${th(byCat[c][0].i)}"></div><div><b>${esc(name[c])}</b><small>${byCat[c].length} 樣</small></div></a>`).join('')}</div>`}</div>
   ${res?'':`<section class="band"><div class="wrap"><h2>熱銷前 20 名</h2><div class="rail">${D.hot.map((k,j)=>card(D.items[k],j+1)).join('')}</div></div></section>`}
   <div class="wrap"><p class="note">本目錄商品皆為食品，非藥品，無醫療效能。價格與庫存以 LINE 確認為準。</p></div>`;
-  const inp=document.getElementById('q');
-  inp.form.addEventListener('submit',e=>e.preventDefault());
-  inp.addEventListener('input',()=>{q=inp.value.trim();const pos=inp.selectionStart;home();refresh();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos)});
 }
 function cat(c){
   app.innerHTML=`<section class="chead"><div class="wrap"><a class="back" href="#">← 全部分類</a><h1>${esc(name[c])}</h1><div>${byCat[c].length} 樣商品，依熱銷排序</div><a class="buy" href="#cart">查看購物車・結帳</a></div></section>
@@ -193,7 +208,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.inc!==undefined)cart[k].q++;else if(d.dec!==undefined){cart[k].q--;if(cart[k].q<1)delete cart[k]}else delete cart[k];
   save();lines();refresh();document.getElementById('out')?.setAttribute('hidden','')});
 document.addEventListener('input',e=>{const k=e.target.dataset?.spec;if(k!==undefined&&cart[k]){cart[k].s=e.target.value;save()}});
-function route(){const h=location.hash.slice(1);if(h==='cart')cartView();else if(all.includes(h))cat(h);else home();refresh();window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);if(h){q='';document.getElementById('q').value='';document.querySelectorAll('.qk button').forEach(b=>b.setAttribute('aria-pressed','false'))}if(h==='cart')cartView();else if(all.includes(h))cat(h);else home();refresh();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 addEventListener('claude:export',e=>e.detail.setRows('#app',D.items.map(it=>({分類:name[it.c],品牌:it.b||'',商品:it.n,價格:it.p?'NT$'+it.p:'請洽賣場'}))));
 route();

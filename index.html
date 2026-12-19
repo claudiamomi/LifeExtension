@@ -261,7 +261,7 @@ const NCIMG=new Set([13,17,19,22,25,26,28,29,32,33,41,43,44,45,47,55,56,58,66,69
 /* PrimaForce 官網商品圖（img/pf/<商品編號>.jpg） */
 const PFIMG=new Set([27,60,110,133,142,148,153,160,167,168,170,174,175,176,177,183,184,187,189,190,191,193,194,195,196,199,201,202,203,204,206,208,209,210,211]);
 const full=it=>(it.b?it.b+' ':'')+it.n;
-const pic=(it,label)=>{const a=label?` role="img" aria-label="${esc(full(it))}"`:'';const src=LEIMG[it.i]?`img/le/${LEIMG[it.i]}.jpg`:NCIMG.has(it.i)?`img/nc/${it.i}.jpg`:PFIMG.has(it.i)?`img/pf/${it.i}.jpg`:0;return src?`<div class="th"${a}><img src="${src}" alt="" loading="lazy" decoding="async" width="600" height="600"></div>`:`<div class="th"${a} style="${th(it.i)}"></div>`};
+const pic=(it,label)=>{const a=label?` role="img" aria-label="${esc(full(it))}"`:'';const src=LEIMG[it.i]?`img/le/${LEIMG[it.i]}.jpg`:NCIMG.has(it.i)?`img/nc/${it.i}.jpg?v=2`:PFIMG.has(it.i)?`img/pf/${it.i}.jpg?v=2`:0;return src?`<div class="th"${a}><img src="${src}" alt="" loading="lazy" decoding="async" width="600" height="600"></div>`:`<div class="th"${a} style="${th(it.i)}"></div>`};
 /* 折扣：用原價 p0 和售價 p 的最低價算折數，例如 0.95 → 95折、0.9 → 9折 */
 const off=it=>{if(!it.p0||it.p0===it.p)return '';const r=Math.round(num(it.p.split('–')[0])/num(it.p0.split('–')[0])*100);return r>0&&r<100?(r%10?r:r/10)+'折':''};
 const price=it=>{if(!it.p)return '<span class="pr q">價格請洽賣場</span>';const o=off(it);return `<span class="pr">NT$${esc(it.p)}</span>${o?`<span class="was"><s>原價 NT$${esc(it.p0)}</s><em>${o}</em></span>`:''}`};

@@ -35,7 +35,13 @@ body:has(.hero) .sbox{margin-top:-18px}
 #app>.wrap{width:100%}
 .sbar{background:#fff;border-radius:var(--r);box-shadow:0 2px 4px rgba(22,35,63,.05),0 12px 28px rgba(13,60,140,.14);padding:12px 12px 10px}
 .logo{font:700 15px/1.3 "Noto Sans TC",sans-serif;text-decoration:none;color:var(--navy);letter-spacing:.02em;display:flex;align-items:center;gap:8px}
-.logo::before{content:"";flex:none;width:8px;height:22px;border-radius:4px;background:linear-gradient(var(--brand2),var(--deep))}
+/* 手機：兩行標誌（品牌名＋小字副標）；平板以上排成一行 */
+.logo>span:first-of-type{display:block;font:800 17px/1.15 "Schibsted Grotesk","Noto Sans TC",sans-serif;letter-spacing:.01em}
+.logo>span:last-of-type{display:block;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:.08em;line-height:1.3}
+.logo .dv{display:none}
+.logo{flex-wrap:wrap;column-gap:8px;row-gap:0;display:grid;grid-template-columns:6px auto;padding:6px 0}
+.logo::before{grid-row:1/3}
+.logo::before{content:"";flex:none;width:6px;align-self:stretch;min-height:22px;border-radius:4px;background:linear-gradient(var(--brand2),var(--deep))}
 .cartlink{margin-left:auto;flex:none;color:var(--deep);text-decoration:none;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center;gap:6px;padding:0 6px 0 14px;border-radius:999px;background:var(--tint)}
 .cartlink b{background:var(--deep);color:#fff;border-radius:999px;min-width:28px;height:28px;padding:0 8px;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
 .search{display:flex;align-items:center;background:var(--tint2);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .15s,box-shadow .15s}
@@ -164,7 +170,11 @@ form.order small{color:var(--mute);font-weight:400}
 @media(min-width:600px){
  .wrap{padding:0 24px}
  .rail{margin:0 -24px;padding:4px 24px 14px;scroll-padding:0 24px}
- .logo{font-size:17px}
+ .logo{display:flex;flex-wrap:nowrap;padding:0}
+ .logo::before{height:22px;align-self:center}
+ .logo>span:first-of-type{font-size:19px}
+ .logo>span:last-of-type{font-size:16px;font-weight:700;color:var(--navy);letter-spacing:.02em}
+ .logo .dv{display:inline;color:var(--line);font-weight:400;margin:0 4px}
  .sbar{padding:16px 16px 12px}
  .logos{grid-template-columns:repeat(4,minmax(0,1fr))}
  .cats{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -181,7 +191,7 @@ form.order small{color:var(--mute);font-weight:400}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="logo" href="#">美國保健食品｜授權經銷商品目錄</a><a class="cartlink" href="#cart">購物車 <b id="cc">0</b></a></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="#"><span>Life Extension<span class="dv">｜</span></span><span>授權經銷商品目錄</span></a><a class="cartlink" href="#cart">購物車 <b id="cc">0</b></a></div></header>
 <div class="sbox"><div class="wrap"><div class="sbar"><form class="search" role="search" id="sf"><input id="q" type="search" enterkeyhint="search" placeholder="搜尋商品、品牌或成分，例如 鎂、魚油、Nutricost" aria-label="搜尋商品"></form><div class="qk" aria-label="熱門搜尋"><button type="button" data-q="鎂">鎂</button><button type="button" data-q="魚油">魚油</button><button type="button" data-q="維生素">維生素</button><button type="button" data-q="膠原蛋白">膠原蛋白</button><button type="button" data-q="益生菌">益生菌</button><button type="button" data-q="葉黃素">葉黃素</button><button type="button" data-q="肌酸">肌酸</button><button type="button" data-q="NAD+">NAD+</button></div></div></div></div>
 <div id="bar" hidden><div class="wrap"><span id="bt"></span><a href="#cart">去結帳</a></div></div>
 <main id="app"><div class="wrap" style="padding:24px 16px">載入商品中…</div></main>

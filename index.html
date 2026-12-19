@@ -60,6 +60,10 @@ body:has(.hero) .sbox{margin-top:-18px}
 .hero::after,.chead::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%);pointer-events:none}
 .hero{padding:0;aspect-ratio:1232/470;max-height:560px;background:#5f93cf url(banner.jpg) center 40%/cover no-repeat}
 .hero::after{display:none}
+/* 橫幅左上角放 Life Extension logo（白色圓角標籤，藍天背景上才看得清楚） */
+.hero::before{content:"";position:absolute;left:8px;top:8px;width:clamp(56px,15vw,230px);aspect-ratio:660/251;box-sizing:content-box;padding:4px 6px;border-radius:8px;background:#fff url(logo-le.png) center/calc(100% - 12px) auto no-repeat;background-origin:border-box;box-shadow:0 4px 14px rgba(13,60,140,.18)}
+@media(min-width:600px){.hero::before{left:24px;top:18px;width:clamp(120px,18vw,230px);padding:6px 10px;border-radius:10px;background-size:calc(100% - 20px) auto}}
+@media(min-width:1232px){.hero::before{left:calc((100% - 1180px)/2 + 24px);top:20px}}
 /* 主視覺改用賣場橫幅；原標語保留給搜尋引擎與讀屏軟體，畫面上不顯示 */
 .hero .wrap{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 

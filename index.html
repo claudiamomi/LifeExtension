@@ -108,6 +108,9 @@ h2::before{content:"";flex:none;width:4px;height:20px;border-radius:2px;backgrou
 .card .br{font:500 11.5px/1.2 "Schibsted Grotesk",sans-serif;color:var(--brand);letter-spacing:.06em;text-transform:uppercase}
 .card .nm{font-size:14px;line-height:1.5;flex:1;color:var(--ink)}
 .card .pr{font:800 18px/1.2 "Schibsted Grotesk",sans-serif;color:var(--deep);margin-top:4px}
+.card .was{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:12.5px;line-height:1.3;color:var(--mute)}
+.card .was s{text-decoration-color:rgba(93,107,133,.7)}
+.card .was em{font-style:normal;font-weight:700;color:#c0392b;background:#fdecea;border-radius:6px;padding:1px 6px}
 .card .pr.q{font:500 13px/1.3 "Noto Sans TC",sans-serif;color:var(--mute)}
 .rk{position:absolute;top:8px;left:8px;background:var(--deep);color:#fff;font:800 13px/1 "Schibsted Grotesk",sans-serif;min-width:26px;height:26px;padding:0 7px;border-radius:999px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(13,60,140,.3)}
 .so{position:absolute;top:8px;right:8px;background:rgba(22,35,63,.78);color:#fff;font-size:12px;padding:3px 9px;border-radius:999px}
@@ -122,6 +125,11 @@ h2::before{content:"";flex:none;width:4px;height:20px;border-radius:2px;backgrou
 
 .note{color:var(--mute);font-size:13px;margin:32px 0 40px;line-height:1.7;background:var(--card);border-radius:12px;padding:14px 16px;border-left:4px solid var(--brand)}
 .empty{color:var(--mute);padding:24px 0}
+.linebox{display:flex;align-items:center;gap:12px;margin-top:28px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;text-decoration:none;color:var(--ink);border:1px solid transparent;transition:border-color .15s,box-shadow .15s}
+.linebox:hover{border-color:#06c755;box-shadow:var(--sh2)}
+.linebox b{display:block;font-size:16px;color:var(--navy)}
+.linebox small{display:block;color:var(--mute);font-size:13px}
+.linebox i{margin-left:auto;flex:none;font-style:normal;font-weight:700;background:#06c755;color:#fff;border-radius:10px;padding:9px 16px}
 
 /* 底部結帳列 */
 #bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);color:var(--navy);z-index:5;box-shadow:0 -1px 0 var(--line),0 -6px 20px rgba(22,35,63,.08);padding-bottom:env(safe-area-inset-bottom)}
@@ -208,7 +216,9 @@ function refresh(){const n=cnt(),{t,open}=sums();document.getElementById('cc').t
 const name=Object.fromEntries(D.cats);
 const ids=D.cats.map(c=>c[0]);
 const th=i=>{const s=Math.floor(i/80),k=i%80;return `background-image:url(p${s}.jpg);background-position:${(k%10)/9*100}% ${Math.floor(k/10)/7*100}%`};
-const price=it=>it.p?`<span class="pr">NT$${esc(it.p)}${it.p.includes('–')?'':''}</span>`:'<span class="pr q">價格請洽賣場</span>';
+/* 折扣：用原價 p0 和售價 p 的最低價算折數，例如 0.95 → 95折、0.9 → 9折 */
+const off=it=>{if(!it.p0||it.p0===it.p)return '';const r=Math.round(num(it.p.split('–')[0])/num(it.p0.split('–')[0])*100);return r>0&&r<100?(r%10?r:r/10)+'折':''};
+const price=it=>{if(!it.p)return '<span class="pr q">價格請洽賣場</span>';const o=off(it);return `<span class="pr">NT$${esc(it.p)}</span>${o?`<span class="was"><s>原價 NT$${esc(it.p0)}</s><em>${o}</em></span>`:''}`};
 const card=(it,rank)=>`<article class="card"><div class="th" role="img" aria-label="${esc(it.n)}" style="${th(it.i)}"></div>${rank?`<span class="rk">${rank}</span>`:''}${it.so?'<span class="so">已售完</span>':''}<div class="tx"><span class="br">${esc(it.b||'')}</span><span class="nm">${esc(it.n)}</span>${price(it)}${it.so?'':`<button class="add" type="button" data-k="${it.k}">加入購物車</button>`}</div></article>`;
 const byCat={};D.items.forEach(it=>{(byCat[it.c]??=[]).push(it)});
 const BR=[['le','Life Extension','logo-le.png',1],['nc','Nutricost','logo-nc.png',1],['pf','PrimaForce','logo-pf.png',1],['sw','Sparkle Wellness','logo-sw.png',1]];
@@ -237,6 +247,7 @@ function home(){
   ${res?'':`<div class="wrap"><h2>品牌專區</h2><p class="sub">點品牌看該品牌全部商品</p><div class="logos">${BR.map(([k,b,f,a])=>`<a class="lg" href="#${k}">${f?`<img src="${f}" alt="${b}">`:`<b class="bn">${b}</b>`}<small>${a?'授權經銷・':''}${byCat[k].length} 樣商品</small></a>`).join('')}</div></div>`}
   <div class="wrap">${res?`<h2>搜尋「${esc(q)}」：${res.length} 樣</h2>${res.length?`<div class="grid">${res.map(it=>card(it)).join('')}</div>`:'<p class="empty">找不到這樣商品，換個關鍵字試試，或直接私訊我們詢問。</p>'}`:`<h2>商品分類</h2><div class="cats">${ids.map(c=>`<a class="cat" href="#${c}"><div class="th" style="${th(byCat[c][0].i)}"></div><div><b>${esc(name[c])}</b><small>${byCat[c].length} 樣</small></div></a>`).join('')}</div>`}</div>
   ${res?'':`<section class="band"><div class="wrap"><h2>熱銷前 20 名</h2><div class="rail">${D.hot.map((k,j)=>card(D.items[k],j+1)).join('')}</div></div></section>`}
+  ${LINE_ID?`<div class="wrap"><a class="linebox" href="https://line.me/R/ti/p/${encodeURIComponent(LINE_ID)}" target="_blank" rel="noopener"><span><b>有問題？直接 LINE 我們</b><small>問價格、庫存、規格都可以・LINE ID ${esc(LINE_ID)}</small></span><i>加好友</i></a></div>`:''}
   <div class="wrap"><p class="note">本目錄商品皆為食品，非藥品，無醫療效能。價格與庫存以 LINE 確認為準。商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。付款方式只有 7-11 取貨付款，不提供刷卡。</p></div>`;
 }
 function cat(c){

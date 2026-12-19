@@ -103,7 +103,7 @@ h2::before{content:"";flex:none;width:4px;height:20px;border-radius:2px;backgrou
 .card{background:var(--card);border:1px solid transparent;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column;color:var(--ink);position:relative;transition:box-shadow .2s,border-color .2s}
 .card:hover{box-shadow:var(--sh2);border-color:rgba(26,95,180,.25)}
 .th{background-color:#fff;background-repeat:no-repeat;background-size:1000% 800%;overflow:hidden}
-.th img{display:block;width:100%;height:100%;object-fit:contain}
+.th img{display:block;width:100%;height:100%;object-fit:contain}.th:has(.sl){position:relative}.sl{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:pointer}.sl::-webkit-scrollbar{display:none}.sl img{flex:0 0 100%;scroll-snap-align:start}.dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px;pointer-events:none}.dots i{width:7px;height:7px;border-radius:50%;background:#c9d3e3}.dots i.on{background:var(--brand)}
 .card .th{aspect-ratio:1;width:100%;border-bottom:1px solid #f0f3f8}
 .card .tx{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
 .card .br{font:500 11.5px/1.2 "Schibsted Grotesk",sans-serif;color:var(--brand);letter-spacing:.06em;text-transform:uppercase}
@@ -262,8 +262,10 @@ const NCIMG=new Set([13,17,19,22,25,26,28,29,32,33,41,43,44,45,47,55,56,58,66,69
 const PFIMG=new Set([27,60,110,133,142,148,153,160,167,168,170,174,175,176,177,183,184,187,189,190,191,193,194,195,196,199,201,202,203,204,206,208,209,210,211]);
 /* Sparkle Wellness 官網商品圖（img/sw/<商品編號>.jpg） */
 const SWIMG=new Set([59,73,74,85,87,143]);
+/* Standard Process 新包裝商品圖（img/sp/<商品編號>.jpg），商品卡第二張是官網「換包裝」說明圖 img/sp/new.jpg */
+const SPIMG=new Set([312,313,314,315,316,317,318]);
 const full=it=>(it.b?it.b+' ':'')+it.n;
-const pic=(it,label)=>{const a=label?` role="img" aria-label="${esc(full(it))}"`:'';const src=LEIMG[it.i]?`img/le/${LEIMG[it.i]}.jpg`:NCIMG.has(it.i)?`img/nc/${it.i}.jpg?v=2`:PFIMG.has(it.i)?`img/pf/${it.i}.jpg?v=3`:SWIMG.has(it.i)?`img/sw/${it.i}.jpg?v=2`:0;return src?`<div class="th"${a}><img src="${src}" alt="" loading="lazy" decoding="async" width="600" height="600"></div>`:`<div class="th"${a} style="${th(it.i)}"></div>`};
+const pic=(it,label)=>{const a=label?` role="img" aria-label="${esc(full(it))}"`:'';if(SPIMG.has(it.i)){const im=s=>`<img src="img/sp/${s}.jpg" alt="" loading="lazy" decoding="async" width="600" height="600">`;return label?`<div class="th"${a}><div class="sl">${im(it.i)}${im('new')}</div><span class="dots"><i class="on"></i><i></i></span></div>`:`<div class="th">${im(it.i)}</div>`}const src=LEIMG[it.i]?`img/le/${LEIMG[it.i]}.jpg`:NCIMG.has(it.i)?`img/nc/${it.i}.jpg?v=2`:PFIMG.has(it.i)?`img/pf/${it.i}.jpg?v=3`:SWIMG.has(it.i)?`img/sw/${it.i}.jpg?v=2`:0;return src?`<div class="th"${a}><img src="${src}" alt="" loading="lazy" decoding="async" width="600" height="600"></div>`:`<div class="th"${a} style="${th(it.i)}"></div>`};
 /* 折扣：用原價 p0 和售價 p 的最低價算折數，例如 0.95 → 95折、0.9 → 9折 */
 const off=it=>{if(!it.p0||it.p0===it.p)return '';const r=Math.round(num(it.p.split('–')[0])/num(it.p0.split('–')[0])*100);return r>0&&r<100?(r%10?r:r/10)+'折':''};
 const price=it=>{if(!it.p)return '<span class="pr q">價格請洽賣場</span>';const o=off(it);return `<span class="pr">NT$${esc(it.p)}</span>${o?`<span class="was"><s>原價 NT$${esc(it.p0)}</s><em>${o}</em></span>`:''}`};
@@ -349,6 +351,9 @@ function order(){
   const ln=document.getElementById('ln');if(ln)ln.href=`https://line.me/R/oaMessage/${encodeURIComponent(LINE_ID)}/?${encodeURIComponent(text)}`;
   const o=document.getElementById('out');o.hidden=false;o.scrollIntoView({block:'start'});
 }
+/* 商品卡兩張圖：滑動時圓點跟著換，點圖切到另一張 */
+document.addEventListener('scroll',e=>{const s=e.target;if(!s.classList||!s.classList.contains('sl'))return;const n=Math.round(s.scrollLeft/s.clientWidth);s.nextElementSibling.querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===n))},true);
+document.addEventListener('click',e=>{const s=e.target.closest('.sl');if(s){s.scrollTo({left:s.scrollLeft>0?0:s.clientWidth,behavior:'smooth'});return}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.k!==undefined){const key=cardKey(b);const c=cart[key]||{q:0,s:''};c.q++;cart[key]=c;save();refresh();return}
   const k=d.inc??d.dec??d.rm;if(k===undefined)return;

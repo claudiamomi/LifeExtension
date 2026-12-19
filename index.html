@@ -4,102 +4,165 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>美國保健食品商品目錄</title>
-<meta name="claude:search" content="手機版商品目錄，列出美國保健食品代購的 14 個分類與三百多樣商品，每樣有商品圖、名稱和價格。客人可以點分類瀏覽、搜尋商品，並從各分類的按鈕前往賣場下單。白底配深海軍藍色塊與天藍點綴，清爽的藥盒標籤風格，首頁有 Life Extension、Nutricost、PrimaForce、Sparkle Wellness 品牌專區。">
+<meta name="claude:search" content="手機版商品目錄，列出美國保健食品代購的 14 個分類與三百多樣商品，每樣有商品圖、名稱和價格。客人可以點分類瀏覽、搜尋商品，並從各分類的按鈕前往賣場下單。淡灰藍底配白色商品卡，Life Extension 品牌藍為主色、深藍按鈕與價格，乾淨的藍白藥妝風格，首頁有 Life Extension、Nutricost、PrimaForce、Sparkle Wellness 品牌專區。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#071431);--ink:light-dark(#10183a,#eef3fb);--mute:light-dark(#55607a,#a8b8d6);--em:#14338a;--emd:light-dark(#1d4fb8,#8cc8ff);--sky:#29a8e0;--pk:light-dark(#e3f1fb,#0f2a52);--pkink:light-dark(#14338a,#cfe8ff);--card:light-dark(#fff,#0d1f45);--line:light-dark(#e1e7f2,#1d3466)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* 藍白藥妝風：Life Extension 品牌藍為主色，深藍用於按鈕與價格，淡灰藍底＋白卡片 */
+:root{color-scheme:light;
+--bg:#eef3f9;--card:#fff;--ink:#16233f;--mute:#5d6b85;--line:#dbe4f0;
+--brand:#1a5fb4;--brand2:#2f7fd6;--deep:#0d3c8c;--navy:#182b55;--tint:#e3edfa;--tint2:#f4f8fd;--teal:#01a4b3;
+--em:var(--brand);--emd:var(--brand);--sky:var(--brand2);--pk:var(--tint);--pkink:var(--navy);
+--r:16px;--sh:0 1px 2px rgba(22,35,63,.04),0 4px 14px rgba(22,35,63,.06);--sh2:0 2px 4px rgba(22,35,63,.06),0 10px 24px rgba(26,95,180,.12)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 a{color:inherit}
-button,input{font:inherit}
-.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-header.top{background:var(--em);color:#fff;position:sticky;top:0;z-index:6}
-.sbar{padding-bottom:8px}
-.qk{display:flex;gap:8px;overflow-x:auto;padding-top:8px;scrollbar-width:none}
-.qk button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-size:14px;cursor:pointer}
-.qk button[aria-pressed=true]{background:#fff;color:#14338a}
-header.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
-.logo{font:800 18px/1.2 "Schibsted Grotesk","Noto Sans TC",sans-serif;text-decoration:none;color:#fff}
-.hero{background:var(--em);color:#fff;padding:8px 0 28px}
-.hero h1{font:900 clamp(30px,8vw,48px)/1.08 "Noto Sans TC",sans-serif;margin:0 0 10px}
-.hero p{margin:0 0 18px;max-width:34em;opacity:.95}
-.search{display:flex;background:#fff;border-radius:12px;overflow:hidden;max-width:720px}
-.search input{flex:1;border:0;padding:12px 14px;font-size:16px;color:#111;background:#fff;min-height:48px}
-.search input:focus{outline:3px solid var(--sky);outline-offset:-3px}
-h2{font:900 22px/1.2 "Noto Sans TC",sans-serif;margin:28px 0 12px}
-.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.cat{display:flex;gap:10px;align-items:center;text-decoration:none;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px;min-height:72px}
-.cat:hover,.cat:focus-visible{border-color:var(--em);outline:none}
-.cat .th{width:52px;height:52px;flex:none;border-radius:10px}
-.cat b{display:block;font-weight:700;line-height:1.25}
-.cat small{color:var(--mute)}
-.band{background:var(--pk);color:var(--pkink);margin-top:28px;padding:4px 0 20px}
-.band h2{color:var(--pkink)}
-.rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
-.rail .card{flex:0 0 150px;scroll-snap-align:start}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;color:var(--ink);position:relative}
+button,input,textarea{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+
+/* 頂部：白底、固定、搜尋框滿版 */
+header.top{background:rgba(255,255,255,.96);color:var(--ink);position:sticky;top:0;z-index:6;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(22,35,63,.05);-webkit-backdrop-filter:saturate(1.4) blur(8px);backdrop-filter:saturate(1.4) blur(8px)}
+header.top .wrap{display:flex;align-items:center;gap:12px;min-height:52px}
+header.top .wrap.sbar{display:block;min-height:0;padding-bottom:10px}
+.logo{font:700 15px/1.3 "Noto Sans TC",sans-serif;text-decoration:none;color:var(--navy);letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.logo::before{content:"";flex:none;width:8px;height:22px;border-radius:4px;background:linear-gradient(var(--brand2),var(--deep))}
+.cartlink{margin-left:auto;flex:none;color:var(--deep);text-decoration:none;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center;gap:6px;padding:0 6px 0 14px;border-radius:999px;background:var(--tint)}
+.cartlink b{background:var(--deep);color:#fff;border-radius:999px;min-width:28px;height:28px;padding:0 8px;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
+.search{display:flex;align-items:center;background:var(--tint2);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;max-width:720px;transition:border-color .15s,box-shadow .15s}
+.search::before{content:"";flex:none;width:18px;height:18px;margin-left:14px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d6b85' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")}
+.search:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(26,95,180,.15);background:#fff}
+.search input{flex:1;border:0;padding:10px 12px;font-size:16px;color:var(--ink);background:transparent;min-height:44px;outline:none}
+.search input::placeholder{color:#8a97ad}
+.qk{display:flex;gap:8px;overflow-x:auto;padding-top:10px;scrollbar-width:none}
+.qk::-webkit-scrollbar,.chips::-webkit-scrollbar,.rail::-webkit-scrollbar{display:none}
+.qk button{flex:none;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--brand);font-size:14px;font-weight:500;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.qk button:hover{border-color:var(--brand)}
+.qk button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+
+/* 主視覺與分類頁標頭：品牌藍漸層 */
+.hero,.chead{background:linear-gradient(135deg,var(--deep) 0%,var(--brand) 55%,var(--brand2) 100%);color:#fff;position:relative;overflow:hidden}
+.hero::after,.chead::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%);pointer-events:none}
+.hero{padding:32px 0 36px}
+.hero h1{font:900 clamp(28px,7.6vw,46px)/1.2 "Noto Sans TC",sans-serif;margin:0 0 12px;letter-spacing:.02em}
+.hero p{margin:0;max-width:34em;opacity:.92;font-size:15px}
+.chead{padding:8px 0 24px}
+.chead h1{font:900 clamp(24px,6.6vw,38px)/1.2 "Noto Sans TC",sans-serif;margin:2px 0 6px}
+.chead .wrap>div{opacity:.9;font-size:15px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:none;font-weight:500;font-size:15px;opacity:.92}
+.buy{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;background:#fff;color:var(--deep);font-weight:700;text-decoration:none;margin-top:14px;max-width:360px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.buy.off{background:rgba(255,255,255,.25);color:#fff;cursor:default;box-shadow:none}
+
+/* 標題 */
+h2{font:700 20px/1.3 "Noto Sans TC",sans-serif;margin:32px 0 14px;color:var(--navy);display:flex;align-items:center;gap:10px}
+h2::before{content:"";flex:none;width:4px;height:20px;border-radius:2px;background:var(--brand)}
+.sub{margin:-8px 0 14px;color:var(--mute);font-size:14px}
+
+/* 品牌專區 */
+.logos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lg{background:var(--card);border:1px solid transparent;border-radius:var(--r);box-shadow:var(--sh);padding:18px 12px 14px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;min-height:120px;text-decoration:none;color:var(--mute);text-align:center;transition:transform .15s,box-shadow .15s,border-color .15s}
+.lg small{font-size:12.5px}
+.lg:hover,.lg:focus-visible{border-color:var(--brand);box-shadow:var(--sh2);outline:none}
+.bn{font:800 26px/1.1 "Schibsted Grotesk",sans-serif;color:var(--deep);min-height:56px;display:flex;align-items:center}
+.lg img{max-height:52px;max-width:100%;width:auto;height:auto}
+.lg img[src="logo-sw.png"],.lg img[src="logo-pf.png"]{max-height:56px;border-radius:8px}
+
+/* 商品分類 */
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cat{display:flex;gap:10px;align-items:center;text-decoration:none;background:var(--card);border:1px solid transparent;border-radius:14px;box-shadow:var(--sh);padding:8px 10px 8px 8px;min-height:76px;transition:border-color .15s,box-shadow .15s}
+.cat:hover,.cat:focus-visible{border-color:var(--brand);box-shadow:var(--sh2);outline:none}
+.cat .th{width:58px;height:58px;flex:none;border-radius:10px;background-color:#fff}
+.cat b{display:block;font-weight:700;font-size:14.5px;line-height:1.35;color:var(--navy)}
+.cat small{color:var(--mute);font-size:12.5px}
+
+/* 熱銷區 */
+.band{background:linear-gradient(180deg,var(--tint) 0%,var(--bg) 100%);margin-top:36px;padding:6px 0 24px}
+.band h2{color:var(--navy)}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 14px;margin:0 -16px;scroll-padding:0 16px}
+.rail .card{flex:0 0 46%;max-width:220px;scroll-snap-align:start}
+
+/* 商品卡片：白卡浮在淡灰藍底上，圖片放大 */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--card);border:1px solid transparent;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column;color:var(--ink);position:relative;transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--sh2);border-color:rgba(26,95,180,.25)}
 .th{background-color:#fff;background-repeat:no-repeat;background-size:1000% 800%}
-.card .th{aspect-ratio:1;width:100%}
-.card .tx{padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px;flex:1}
-.card .br{font:500 12px/1.2 "Schibsted Grotesk",sans-serif;color:var(--emd)}
-.card .nm{font-size:14px;line-height:1.4;flex:1}
-.card .pr{font:800 17px/1.2 "Schibsted Grotesk",sans-serif}
+.card .th{aspect-ratio:1;width:100%;border-bottom:1px solid #f0f3f8}
+.card .tx{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card .br{font:500 11.5px/1.2 "Schibsted Grotesk",sans-serif;color:var(--brand);letter-spacing:.06em;text-transform:uppercase}
+.card .nm{font-size:14px;line-height:1.5;flex:1;color:var(--ink)}
+.card .pr{font:800 18px/1.2 "Schibsted Grotesk",sans-serif;color:var(--deep);margin-top:4px}
 .card .pr.q{font:500 13px/1.3 "Noto Sans TC",sans-serif;color:var(--mute)}
-.rk{position:absolute;top:6px;left:6px;background:var(--sky);color:#fff;font:800 13px/1 "Schibsted Grotesk",sans-serif;padding:5px 7px;border-radius:8px}
-.so{position:absolute;top:6px;right:6px;background:#111;color:#fff;font-size:12px;padding:3px 7px;border-radius:8px}
-.chead{background:var(--em);color:#fff;padding:6px 0 18px}
-.chead h1{font:900 clamp(26px,7vw,40px)/1.1 "Noto Sans TC",sans-serif;margin:4px 0 6px}
-.back{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:none;font-weight:500}
-.buy{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;background:#fff;color:#14338a;font-weight:700;text-decoration:none;margin-top:10px;max-width:360px}
-.buy.off{background:rgba(255,255,255,.25);color:#fff;cursor:default}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 2px}
-.chips a{flex:none;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:14px;min-height:40px;display:flex;align-items:center}
-.chips a[aria-current]{background:var(--em);color:#fff;border-color:var(--em)}
-.hero,.chead{border-bottom:6px solid var(--sky)}
-.logos{display:flex;gap:10px;flex-wrap:wrap}
-.lg{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;flex:1 1 160px;min-height:96px;text-decoration:none;color:#55607a}
-.lg:hover,.lg:focus-visible{border-color:var(--sky);outline:none}
-.sub{margin:-6px 0 12px;color:var(--mute);font-size:14px}
-.bn{font:800 26px/1.1 "Schibsted Grotesk",sans-serif;color:#14338a;min-height:56px;display:flex;align-items:center}
-.lg img{max-height:56px;max-width:100%;width:auto;height:auto}
-.lg img[src="logo-sw.png"],.lg img[src="logo-pf.png"]{max-height:64px;border-radius:8px}
-.note{color:var(--mute);font-size:13px;margin:28px 0 36px;line-height:1.6}
-.empty{color:var(--mute);padding:20px 0}
-.add{margin-top:6px;min-height:40px;border:0;border-radius:10px;background:var(--em);color:#fff;font-weight:700;cursor:pointer}
-.add.in{background:var(--sky)}
-.cartlink{margin-left:auto;color:#fff;text-decoration:none;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px}
-.cartlink b{background:var(--sky);border-radius:999px;padding:1px 8px;font-size:14px}
-#bar{position:fixed;left:0;right:0;bottom:0;background:var(--em);color:#fff;z-index:5;box-shadow:0 -4px 16px rgba(0,0,0,.15)}
+.rk{position:absolute;top:8px;left:8px;background:var(--deep);color:#fff;font:800 13px/1 "Schibsted Grotesk",sans-serif;min-width:26px;height:26px;padding:0 7px;border-radius:999px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(13,60,140,.3)}
+.so{position:absolute;top:8px;right:8px;background:rgba(22,35,63,.78);color:#fff;font-size:12px;padding:3px 9px;border-radius:999px}
+.add{margin-top:8px;min-height:42px;border:0;border-radius:10px;background:var(--deep);color:#fff;font-weight:700;font-size:14px;line-height:1.3;padding:6px 8px;cursor:pointer;transition:background .15s}
+.add:hover{background:var(--brand)}
+.add.in{background:var(--tint);color:var(--deep);box-shadow:inset 0 0 0 1.5px var(--brand)}
+
+/* 分類捷徑 */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:none}
+.chips a{flex:none;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;min-height:38px;display:flex;align-items:center;color:var(--ink)}
+.chips a[aria-current]{background:var(--deep);color:#fff;border-color:var(--deep);font-weight:500}
+
+.note{color:var(--mute);font-size:13px;margin:32px 0 40px;line-height:1.7;background:var(--card);border-radius:12px;padding:14px 16px;border-left:4px solid var(--brand)}
+.empty{color:var(--mute);padding:24px 0}
+
+/* 底部結帳列 */
+#bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);color:var(--navy);z-index:5;box-shadow:0 -1px 0 var(--line),0 -6px 20px rgba(22,35,63,.08);padding-bottom:env(safe-area-inset-bottom)}
 #bar[hidden]{display:none}
-#bar .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
-#bar a{margin-left:auto;background:#fff;color:#14338a;font-weight:700;text-decoration:none;border-radius:10px;padding:10px 16px}
-body.hasbar{padding-bottom:70px}
-.line{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
-.line .th{width:64px;height:64px;border-radius:8px}
-.line b{display:block;font-weight:500;line-height:1.4}
-.line .pr{font-size:15px}
-.qty{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
-.qty button{min-width:40px;min-height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:18px;cursor:pointer}
-.qty .rm{font-size:14px;margin-left:auto;color:var(--mute)}
+#bar .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
+#bar #bt{font-weight:500;font-size:15px}
+#bar a{margin-left:auto;flex:none;background:var(--deep);color:#fff;font-weight:700;text-decoration:none;border-radius:12px;padding:11px 20px;box-shadow:0 4px 12px rgba(13,60,140,.25)}
+body.hasbar{padding-bottom:76px}
+
+/* 購物車 */
+#lines{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:4px 14px;margin-top:20px}
+#lines:has(.empty){background:none;box-shadow:none;padding:0}
+.line{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.line:last-of-type{border-bottom:0}
+.line .th{width:76px;height:76px;border-radius:10px;border:1px solid #eef2f7}
+.line b{display:block;font-weight:500;line-height:1.45}
+.line .pr{font:800 16px/1.4 "Schibsted Grotesk","Noto Sans TC",sans-serif;color:var(--deep)}
+.qty{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.qty button{min-width:40px;min-height:40px;border:1px solid var(--line);background:var(--tint2);color:var(--deep);border-radius:10px;font-size:18px;cursor:pointer}
+.qty .rm{font-size:14px;margin-left:auto;color:var(--mute);background:none;border-color:transparent}
 .qty span{min-width:28px;text-align:center;font-weight:700}
 .spec{display:block;margin-top:6px;font-size:14px;color:var(--mute)}
 .spec input{display:block;width:100%;margin-top:4px}
-.tot{font:800 20px/1.3 "Schibsted Grotesk","Noto Sans TC",sans-serif;margin:16px 0 4px}
-form.order{display:grid;gap:12px;max-width:560px;margin-top:8px}
-form.order label{font-weight:500}
-form.order input,form.order textarea,.spec input{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;width:100%;margin-top:4px}
+.tot{font:800 20px/1.4 "Schibsted Grotesk","Noto Sans TC",sans-serif;margin:16px 0 4px;color:var(--deep)}
+form.order{display:grid;gap:14px;max-width:560px;margin-top:8px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px 16px}
+form.order label{font-weight:500;color:var(--navy)}
+form.order input,form.order textarea,.spec input{font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--tint2);color:var(--ink);min-height:46px;width:100%;margin-top:6px;transition:border-color .15s,box-shadow .15s}
+form.order input:focus,form.order textarea:focus,.spec input:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(26,95,180,.15)}
 form.order small{color:var(--mute);font-weight:400}
-.go{min-height:48px;border:0;border-radius:12px;background:var(--em);color:#fff;font-weight:700;font-size:16px;cursor:pointer;padding:0 18px}
-.go.alt{background:var(--sky)}
-.err{color:#c0392b;font-size:14px;min-height:1em}
-#out pre{white-space:pre-wrap;background:var(--pk);color:var(--ink);padding:14px;border-radius:12px;font:14px/1.6 "Noto Sans TC",sans-serif;user-select:all}
+.go{min-height:50px;border:0;border-radius:12px;background:var(--deep);color:#fff;font-weight:700;font-size:16px;cursor:pointer;padding:0 22px;box-shadow:0 4px 12px rgba(13,60,140,.22)}
+.go:hover{background:var(--brand)}
+.go.alt{background:#06c755;box-shadow:0 4px 12px rgba(6,199,85,.25)}
+.go.alt:hover{background:#05b34c}
+.err{color:#c0392b;font-size:14px;min-height:1em;margin:0}
+#out pre{white-space:pre-wrap;background:var(--card);color:var(--ink);padding:16px;border-radius:12px;border:1.5px dashed #b9cce6;font:14px/1.7 "Noto Sans TC",sans-serif;user-select:all}
 .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .acts a.go{display:inline-flex;align-items:center;text-decoration:none}
-:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.acts .sub{margin:0}
+#out>.sub{margin:14px 0 0}
+:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
+
+/* 平板與桌機：欄數固定，商品圖維持大尺寸 */
+@media(min-width:600px){
+ .wrap{padding:0 24px}
+ .rail{margin:0 -24px;padding:4px 24px 14px;scroll-padding:0 24px}
+ .logo{font-size:17px}
+ .hero{padding:48px 0 52px}
+ .logos{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .cats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ .rail .card{flex-basis:200px}
+}
+@media(min-width:900px){
+ .cats{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+ .card .nm{font-size:14.5px}
+}
+@media(min-width:1140px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
 </style>
 </head>
 <body>

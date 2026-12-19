@@ -22,13 +22,22 @@ button,input,textarea{font:inherit}
 
 /* 頂部：白底、固定、搜尋框滿版 */
 header.top{background:rgba(255,255,255,.96);color:var(--ink);position:sticky;top:0;z-index:6;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(22,35,63,.05);-webkit-backdrop-filter:saturate(1.4) blur(8px);backdrop-filter:saturate(1.4) blur(8px)}
-header.top .wrap{display:flex;align-items:center;gap:12px;min-height:52px}
-header.top .wrap.sbar{display:block;min-height:0;padding-bottom:10px}
+header.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+
+/* 版面順序：頂部列 → 藍色主視覺 → 搜尋卡 → 內容（搜尋框不在 #app 內，重繪時不會失去焦點） */
+body{display:flex;flex-direction:column;min-height:100vh}
+#app{display:contents}
+header.top{order:0}
+#app>.hero,#app>.chead{order:1}
+.sbox{order:2;position:relative;z-index:2;margin-top:-28px}
+#app>*{order:3}
+#app>.wrap{width:100%}
+.sbar{background:#fff;border-radius:var(--r);box-shadow:0 2px 4px rgba(22,35,63,.05),0 12px 28px rgba(13,60,140,.14);padding:12px 12px 10px}
 .logo{font:700 15px/1.3 "Noto Sans TC",sans-serif;text-decoration:none;color:var(--navy);letter-spacing:.02em;display:flex;align-items:center;gap:8px}
 .logo::before{content:"";flex:none;width:8px;height:22px;border-radius:4px;background:linear-gradient(var(--brand2),var(--deep))}
 .cartlink{margin-left:auto;flex:none;color:var(--deep);text-decoration:none;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center;gap:6px;padding:0 6px 0 14px;border-radius:999px;background:var(--tint)}
 .cartlink b{background:var(--deep);color:#fff;border-radius:999px;min-width:28px;height:28px;padding:0 8px;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
-.search{display:flex;align-items:center;background:var(--tint2);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;max-width:720px;transition:border-color .15s,box-shadow .15s}
+.search{display:flex;align-items:center;background:var(--tint2);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .15s,box-shadow .15s}
 .search::before{content:"";flex:none;width:18px;height:18px;margin-left:14px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d6b85' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")}
 .search:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(26,95,180,.15);background:#fff}
 .search input{flex:1;border:0;padding:10px 12px;font-size:16px;color:var(--ink);background:transparent;min-height:44px;outline:none}
@@ -42,10 +51,10 @@ header.top .wrap.sbar{display:block;min-height:0;padding-bottom:10px}
 /* 主視覺與分類頁標頭：品牌藍漸層 */
 .hero,.chead{background:linear-gradient(135deg,var(--deep) 0%,var(--brand) 55%,var(--brand2) 100%);color:#fff;position:relative;overflow:hidden}
 .hero::after,.chead::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%);pointer-events:none}
-.hero{padding:32px 0 36px}
+.hero{padding:30px 0 56px}
 .hero h1{font:900 clamp(28px,7.6vw,46px)/1.2 "Noto Sans TC",sans-serif;margin:0 0 12px;letter-spacing:.02em}
 .hero p{margin:0;max-width:34em;opacity:.92;font-size:15px}
-.chead{padding:8px 0 24px}
+.chead{padding:8px 0 48px}
 .chead h1{font:900 clamp(24px,6.6vw,38px)/1.2 "Noto Sans TC",sans-serif;margin:2px 0 6px}
 .chead .wrap>div{opacity:.9;font-size:15px}
 .back{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:none;font-weight:500;font-size:15px;opacity:.92}
@@ -150,7 +159,8 @@ form.order small{color:var(--mute);font-weight:400}
  .wrap{padding:0 24px}
  .rail{margin:0 -24px;padding:4px 24px 14px;scroll-padding:0 24px}
  .logo{font-size:17px}
- .hero{padding:48px 0 52px}
+ .hero{padding:48px 0 72px}
+ .sbar{padding:16px 16px 12px}
  .logos{grid-template-columns:repeat(4,minmax(0,1fr))}
  .cats{grid-template-columns:repeat(3,minmax(0,1fr))}
  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -166,7 +176,8 @@ form.order small{color:var(--mute);font-weight:400}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="logo" href="#">美國保健食品｜授權經銷商品目錄</a><a class="cartlink" href="#cart">購物車 <b id="cc">0</b></a></div><div class="wrap sbar"><form class="search" role="search" id="sf"><input id="q" type="search" enterkeyhint="search" placeholder="搜尋商品、品牌或成分，例如 鎂、魚油、Nutricost" aria-label="搜尋商品"></form><div class="qk" aria-label="熱門搜尋"><button type="button" data-q="鎂">鎂</button><button type="button" data-q="魚油">魚油</button><button type="button" data-q="維生素">維生素</button><button type="button" data-q="膠原蛋白">膠原蛋白</button><button type="button" data-q="益生菌">益生菌</button><button type="button" data-q="葉黃素">葉黃素</button><button type="button" data-q="肌酸">肌酸</button><button type="button" data-q="NAD+">NAD+</button></div></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="#">美國保健食品｜授權經銷商品目錄</a><a class="cartlink" href="#cart">購物車 <b id="cc">0</b></a></div></header>
+<div class="sbox"><div class="wrap"><div class="sbar"><form class="search" role="search" id="sf"><input id="q" type="search" enterkeyhint="search" placeholder="搜尋商品、品牌或成分，例如 鎂、魚油、Nutricost" aria-label="搜尋商品"></form><div class="qk" aria-label="熱門搜尋"><button type="button" data-q="鎂">鎂</button><button type="button" data-q="魚油">魚油</button><button type="button" data-q="維生素">維生素</button><button type="button" data-q="膠原蛋白">膠原蛋白</button><button type="button" data-q="益生菌">益生菌</button><button type="button" data-q="葉黃素">葉黃素</button><button type="button" data-q="肌酸">肌酸</button><button type="button" data-q="NAD+">NAD+</button></div></div></div></div>
 <div id="bar" hidden><div class="wrap"><span id="bt"></span><a href="#cart">去結帳</a></div></div>
 <main id="app"><div class="wrap" style="padding:24px 16px">載入商品中…</div></main>
 <script>

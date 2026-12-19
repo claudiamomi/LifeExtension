@@ -30,6 +30,7 @@ body{display:flex;flex-direction:column;min-height:100vh}
 header.top{order:0}
 #app>.hero,#app>.chead{order:1}
 .sbox{order:2;position:relative;z-index:2;margin-top:-28px}
+body:has(.hero) .sbox{margin-top:-18px}
 #app>*{order:3}
 #app>.wrap{width:100%}
 .sbar{background:#fff;border-radius:var(--r);box-shadow:0 2px 4px rgba(22,35,63,.05),0 12px 28px rgba(13,60,140,.14);padding:12px 12px 10px}
@@ -51,7 +52,11 @@ header.top{order:0}
 /* 主視覺與分類頁標頭：品牌藍漸層 */
 .hero,.chead{background:linear-gradient(135deg,var(--deep) 0%,var(--brand) 55%,var(--brand2) 100%);color:#fff;position:relative;overflow:hidden}
 .hero::after,.chead::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%);pointer-events:none}
-.hero{padding:30px 0 56px}
+.hero{padding:0;aspect-ratio:1232/470;max-height:560px;background:#5f93cf url(banner.jpg) center 40%/cover no-repeat}
+.hero::after{display:none}
+/* 主視覺改用賣場橫幅；原標語保留給搜尋引擎與讀屏軟體，畫面上不顯示 */
+.hero .wrap{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
 .hero h1{font:900 clamp(28px,7.6vw,46px)/1.2 "Noto Sans TC",sans-serif;margin:0 0 12px;letter-spacing:.02em}
 .hero p{margin:0;max-width:34em;opacity:.92;font-size:15px}
 .chead{padding:8px 0 44px}
@@ -160,7 +165,6 @@ form.order small{color:var(--mute);font-weight:400}
  .wrap{padding:0 24px}
  .rail{margin:0 -24px;padding:4px 24px 14px;scroll-padding:0 24px}
  .logo{font-size:17px}
- .hero{padding:48px 0 72px}
  .sbar{padding:16px 16px 12px}
  .logos{grid-template-columns:repeat(4,minmax(0,1fr))}
  .cats{grid-template-columns:repeat(3,minmax(0,1fr))}

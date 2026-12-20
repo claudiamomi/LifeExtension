@@ -400,7 +400,7 @@ async function order(){
   if(ORDER_API){
     if(VAC&&VAC.vacation&&VAC.pause){er.textContent=vacMsg();return}
     const sb=document.getElementById('sb');sb.disabled=true;sb.dataset.busy='1';sb.textContent='送出中…';
-    const s=lget(SK),items=ks.map(k=>{const{it,v,vi,unit}=ent(k),c=cart[k];return{sku:sku(it,vi),name:full(it),spec:v?v.s:(c.s||'').trim(),qty:c.q,price:unit||0}});
+    const s=lget(SK),items=ks.map(k=>{const{it,v,vi,unit}=ent(k),c=cart[k];return{k,sku:sku(it,vi),name:full(it),spec:v?v.s:(c.s||'').trim(),qty:c.q,price:unit||0}});
     try{
       const r=await fetch(ORDER_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:fn,phone:ph,storeId:sn,storeName:st0,storeAddr:s.id===sn?s.addr||'':'',line:li,note:nt,hp:v('hp'),items,subtotal:t,ship,total,text:body})}).then(r=>r.json());
       if(!r.ok){er.textContent=r.error||'送出失敗，請稍後再試';delete sb.dataset.busy;if(r.vacation){VAC={vacation:true,pause:true};showVac()}else{sb.disabled=false;sb.textContent='送出訂單'}return}

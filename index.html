@@ -197,6 +197,35 @@ form.order small{color:var(--mute);font-weight:400}
 #out>.sub{margin:14px 0 0}
 :focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
 
+/* 商品詳細頁（#p/商品編號）：商品卡的圖和名稱可點進來 */
+.card a.pl{display:block;color:inherit;text-decoration:none}
+.card a.nm{text-decoration:none}.card a.nm:hover{color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+.pdh{padding-bottom:40px}.pdh .back{font-size:15.5px}
+.pd{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-top:8px;display:grid;gap:14px}
+.pd .th{aspect-ratio:1;width:100%;max-width:340px;margin:0 auto;border-radius:12px}
+.pd .br{font:500 12.5px/1.2 "Schibsted Grotesk",sans-serif;color:var(--brand);letter-spacing:.06em;text-transform:uppercase}
+.pd h1{font:700 20px/1.5 "Noto Sans TC",sans-serif;margin:6px 0 4px;color:var(--navy)}
+.pd .sku{font-size:13px}
+.pd .vp,.pd>div>.pr{margin-top:10px}
+.pd .pr{display:block;font:800 26px/1.2 "Schibsted Grotesk",sans-serif;color:var(--deep)}
+.pd .was{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:14px;color:var(--mute);margin-top:4px}
+.pd .was em{font-style:normal;font-weight:700;color:#c0392b;background:#fdecea;border-radius:6px;padding:1px 6px}
+.pd .vs{max-width:360px;margin-top:10px}
+.pd .add{display:block;width:100%;max-width:360px;min-height:50px;font-size:16px;margin-top:14px}
+.pd .sold{display:inline-block;margin-top:14px;background:rgba(22,35,63,.78);color:#fff;font-size:14px;padding:6px 14px;border-radius:999px}
+.ft{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--sh);font-size:15px}
+.ft caption{caption-side:top;text-align:left;color:var(--mute);font-size:14px;padding:0 0 8px}
+.ft th,.ft td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400}
+.ft tr:last-child th,.ft tr:last-child td{border-bottom:0}
+.ft thead th{background:var(--tint);color:var(--navy);font-size:14px;font-weight:700}
+.ft thead th+th,.ft td{text-align:right;white-space:nowrap}
+.ft td{white-space:nowrap;font-weight:700;color:var(--deep)}
+.ft th small{display:block;color:var(--mute);font-size:13px;line-height:1.5}
+.ft2{margin:10px 0 0;line-height:1.7}
+.info{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;line-height:1.75}
+.info p{margin:0}.info ul{margin:0;padding-left:1.2em}
+@media(min-width:760px){.pd{grid-template-columns:minmax(0,400px) minmax(0,1fr);padding:24px;gap:28px;align-items:start}.pd .th{max-width:none}.pd h1{font-size:23px}.facts{max-width:760px}}
+
 /* 平板與桌機：欄數固定，商品圖維持大尺寸 */
 @media(min-width:600px){
  .wrap{padding:0 24px}
@@ -261,6 +290,11 @@ const SPEC={
 };
 /* 貨號：對應蝦皮系統「商品成本表」的貨號（key＝商品編號 i；有規格選單的商品用陣列，順序同 SPEC） */
 const SKU={0:'LE002',1:'LE060',2:'LE099',3:'LE062',4:'LE003',5:'LE070',6:'NP02',7:'LE092',8:['LE10901','LE10902','LE10903'],9:'LE104',10:'LE087',11:'LE140',12:'LE116',13:'NU036',14:'LE076',15:'LE103',16:'LE141',17:'NU011',18:'LE122',19:'NU099',20:'LE077',21:'LE148',22:'NU021',23:'LE157',24:'LE087',25:'NU066',26:'NU118',27:'PF25',28:'NU049',29:'NU054',30:'LE118',31:'LE142',32:'NU065',33:'NU076',34:'LE054',35:'LE095',36:'LE094',37:'LE096',38:'LE055',39:'LE115',40:'NP16',41:'NU038',42:'NP09',43:'NU053',44:'NU06701',45:'NU06702',46:'LE037',47:'NU026',48:'LE007',49:'LE018',50:'LE073',51:'LE019',52:'LE097',53:'LE111',54:'LE100',55:'NU104',56:'NU035',57:'LE128',58:'NU106',59:'SW103',60:'PF13',61:'LE052',62:'LE011',63:'LE014',64:'LE053',65:'LE131',66:'NU114',67:'NP06',68:'LE121',69:'NU078',70:'LE001',71:'LE049',72:'LE050',73:'SW106',74:['SW1','SW102'],75:'NP03',76:'NP01',77:'LE089',78:'LE050',79:'NU017',80:'NP05',81:'NU015',82:'LE113',83:'LE119',84:'NU043',85:'SW104',86:'NP04',87:'SW105',88:'LE126',89:'NU016',90:'NU029',91:'LE154',92:'NU107',93:'LE006',94:'LE030',95:'LE137',96:'NU001',97:'LE035',98:'NU004',99:'LE079',100:'NU040',101:'LE036',102:'NU071',103:'NU092',104:'LE125',105:'NU013',106:'NP08',107:'LE144',108:'LE145',109:'NU047',110:'PF34',111:'NU082',112:'NU083',113:'LE009',114:'LE020',115:'LE08403',116:'LE047',117:'LE021',118:'LE083',119:'NU095',120:'NU012',121:'LE027',122:'NU019',123:'LE027',124:'LE046',125:'LE108',126:'LE147',127:'NU064',128:'LE08402',129:'NP14',130:'NU006',131:'NP12',132:'LE156',133:'PF36',134:'NU113',136:'LE132',137:'LE134',138:'NU109',139:'NU056',140:'NU079',141:'NU105',142:'PF29',143:'SW107',144:'LE161',145:'NU034',146:'LE129',147:'NU089',148:'PF11',149:'NU027',150:'LE067',151:'LE040',152:'LE031',153:'PF2701',154:'NU037',155:'NU097',156:'LE105',157:'LE034',158:['LE071','LE071'],159:'LE075',160:'PF2702',161:'NU073',162:'LE032',163:'NU094',164:'NP07',165:'NU048',166:'LE153',167:'PF31',168:'PF22',169:'NU115',170:'PF19',171:'LE160',172:'LE133',173:'NU075',174:'PF38',175:'PF26',176:'PF18',177:'PF09',178:'NU063',179:'NU002',180:'LE010',181:'NU052',182:'LE114',183:'PF35',184:'PF14',185:'NU014',186:'NU041',187:'PF39',188:'NU084',189:'PF21',190:'PF07',191:['EE04','PF24'],192:'NU057',193:'PF20',194:'PF33',195:'PF06',196:['PF41','PF40'],197:'NU087',198:'NU069',199:'PF24',200:'NU086',201:['PF08','PF0801'],202:'PF02',203:'PF10',204:'PF12',205:'NU088',206:'PF32',207:'NU085',208:'PF23',209:'PF17',210:'PF15',211:'PF03',212:'NU055',213:['NU00302','NU003'],214:'NU059',215:'NU068',216:'NU080',217:'LE091',218:'LE130',219:'LE069',220:'NU033',221:'LE059',222:'LE139',223:'NU062',224:'LE136',225:'NU074',226:'NU098',227:'LE117',228:'LE149',229:'NP19',231:'NU039',232:'LE090',233:'LE005',234:'LE044',235:['LE088','LE088'],236:'LE041',237:'LE016',238:'LE051',239:['LE086','LE086'],240:'LE102',241:'LE138',242:'LE106',243:'LE082',244:'NU117',245:'NU031',246:'NU072',247:'LE159',248:'LE110',249:'LE045',250:'NP10',251:'LE017',252:'NP17',253:'NU03002',254:'NU093',256:'NU028',257:'LE004',258:'LE135',259:'LE029',260:'LE026',261:'LE038',262:'SN01',263:'LE061',264:'LE042',265:'LE024',266:'LE013',267:'LE123',268:'LE068',269:['AG01','AG01'],270:'NU010',271:'NU008',272:'NU009',273:'LE008',274:'LE093',275:'LE012',276:'LE080',277:'NU112',278:'NF017',279:'NU103',280:'NU096',281:'NU102',282:'NU045',283:'NU101',284:'NU042',285:'NU110',286:'NU061',287:'LE155',288:'NU111',289:'NU119',290:'NU090',292:['NU051','NU045'],293:'NU023',294:'LE078',295:'LE057',296:'LE107',297:'LE063',298:'LE015',299:'LE064',300:['NU09101','NU09102'],301:'LE127',302:'NP15',303:['NU00501','NU00502'],304:'LE151',305:'LE150',306:'NU050',307:'LE146',308:'NU108',309:'NU018',311:'NU032',312:'SP01',313:'SP03',314:'SP02',315:'SP07',316:['SP04','SP04'],317:'SP06',318:'SP08'};
+/* 商品詳細頁的成分表與食用方式（譯自原廠官網）：key＝商品編號 i。
+   sv＝份量說明；f＝[成分, 每份含量, 小字補充]；o＝其他成分；u＝食用方式；w＝注意事項。只寫成分與用法，不寫功效（食品不得宣稱療效）。 */
+const INFO={
+ 0:{sv:'每份 3 顆素食膠囊・每瓶 30 份',f:[['鎂','144 mg','來自 2000 mg Magtein® L-蘇糖酸鎂']],o:'植物纖維素（膠囊）、微晶纖維素、硬脂酸、植物性硬脂酸鹽、二氧化矽',u:'每日 3 顆，或依醫療專業人員建議。',w:['請放在孩童拿不到的地方','請勿超過建議用量','外封膜破損請勿購買','正在接受治療、懷孕或哺乳者，使用前請先諮詢醫師']}
+};
 const sku=(it,vi)=>{const s=SKU[it.i];return Array.isArray(s)?(vi!==undefined&&vi!==null&&vi!==''?s[vi]||'':''):s||''};
 D.items.forEach(it=>{const s=SPEC[it.i];if(!s)return;it.v=s.map(([n,p0,p])=>({s:n,p0,p:p!=null?p:Math.round(p0*SALE)}));const r=a=>{const lo=Math.min(...a),hi=Math.max(...a);return lo===hi?fmt(lo):`${fmt(lo)}–${fmt(hi)}`};it.p=r(it.v.map(v=>v.p));it.p0=r(it.v.map(v=>v.p0))});
 /* 購物車的 key：一般商品是 "商品編號"，多規格商品是 "商品編號:規格順序"（例如 "8:2"）。沒選規格的多規格商品 unit 是 null。 */
@@ -286,7 +320,7 @@ const cnt=()=>Object.values(cart).reduce((a,c)=>a+c.q,0);
 const FREE_SHIP=1500,SHIP_FEE=38;
 function sums(){let t=0,lo=0,open=0;for(const[key,c]of Object.entries(cart)){const{it,unit}=ent(key);if(unit===null){open++;lo+=minP(it)*c.q}else t+=unit*c.q}const base=t+lo,ship=base>=FREE_SHIP?0:SHIP_FEE;return{t,lo,open,ship,gap:Math.max(0,FREE_SHIP-base),total:t+ship}}
 /* 商品卡上「加入購物車」對應的 key：有規格選單就帶上選到的規格 */
-const cardKey=b=>{const s=b.closest('.card')?.querySelector('select.vs');return s?`${b.dataset.k}:${s.value}`:b.dataset.k};
+const cardKey=b=>{const s=b.closest('.card,.pd')?.querySelector('select.vs');return s?`${b.dataset.k}:${s.value}`:b.dataset.k};
 function refresh(){const n=cnt(),{t,open}=sums();document.getElementById('cc').textContent=n;const bar=document.getElementById('bar');const show=n>0&&location.hash!=='#cart';bar.hidden=!show;document.body.classList.toggle('hasbar',show);document.getElementById('bt').textContent=`已選 ${n} 件・NT$${fmt(t)}${open?`＋${open} 樣待選規格`:''}`;document.querySelectorAll('.add[data-k]').forEach(b=>{const c=cart[cardKey(b)];b.classList.toggle('in',!!c);b.textContent=c?`已加入 ×${c.q}，再加一件`:'加入購物車'})}
 const name=Object.fromEntries(D.cats);
 const ids=D.cats.map(c=>c[0]);
@@ -309,7 +343,7 @@ const off=it=>{if(!it.p0||it.p0===it.p)return '';const r=Math.round(num(it.p.spl
 const price=it=>{if(!it.p)return '<span class="pr q">價格請洽賣場</span>';const o=off(it);return `<span class="pr">NT$${esc(it.p)}</span>${o?`<span class="was"><s>原價 NT$${esc(it.p0)}</s><em>${o}</em></span>`:''}`};
 /* 多規格商品卡：價格顯示選到的規格，下面是規格下拉選單 */
 const vprice=v=>{const o=off({p:fmt(v.p),p0:fmt(v.p0)});return `<span class="pr">NT$${fmt(v.p)}</span>${o?`<span class="was"><s>原價 NT$${fmt(v.p0)}</s><em>${o}</em></span>`:''}`};
-const card=(it,rank)=>`<article class="card">${pic(it,1)}${rank?`<span class="rk">${rank}</span>`:''}${it.so?'<span class="so">已售完</span>':''}<div class="tx"><span class="br">${esc(it.b||'')}</span><span class="nm">${esc(it.n)}</span>${sku(it,0)?`<span class="sku">貨號 ${sku(it,0)}</span>`:''}${it.v?`<span class="vp">${vprice(it.v[0])}</span><select class="vs" data-vk="${it.k}" aria-label="選擇規格">${it.v.map((v,j)=>`<option value="${j}">${esc(v.s)}</option>`).join('')}</select>`:price(it)}${it.so?'':`<button class="add" type="button" data-k="${it.k}">加入購物車</button>`}</div></article>`;
+const card=(it,rank)=>`<article class="card">${SPIMG.has(it.i)?pic(it,1):`<a class="pl" href="#p/${it.k}">${pic(it,1)}</a>`}${rank?`<span class="rk">${rank}</span>`:''}${it.so?'<span class="so">已售完</span>':''}<div class="tx"><span class="br">${esc(it.b||'')}</span><a class="nm" href="#p/${it.k}">${esc(it.n)}</a>${sku(it,0)?`<span class="sku">貨號 ${sku(it,0)}</span>`:''}${it.v?`<span class="vp">${vprice(it.v[0])}</span><select class="vs" data-vk="${it.k}" aria-label="選擇規格">${it.v.map((v,j)=>`<option value="${j}">${esc(v.s)}</option>`).join('')}</select>`:price(it)}${it.so?'':`<button class="add" type="button" data-k="${it.k}">加入購物車</button>`}</div></article>`;
 const byCat={};LIVE.forEach(it=>{(byCat[it.c]??=[]).push(it)});
 const BR=[['le','Life Extension','logo-le.png',1],['nc','Nutricost','logo-nc.png?v=2',1],['pf','PrimaForce','logo-pf.png',1],['sw','Sparkle Wellness','logo-sw.png',1]];
 BR.forEach(([k,b])=>{name[k]=b+' 品牌專區';byCat[k]=LIVE.filter(it=>it.b===b)});
@@ -445,10 +479,34 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 document.addEventListener('input',e=>{const k=e.target.dataset?.spec;if(k!==undefined&&cart[k]){cart[k].s=e.target.value;save()}});
 document.addEventListener('change',e=>{const t=e.target;
   /* 商品卡換規格：更新價格和按鈕狀態 */
-  if(t.matches('select.vs')){const it=D.items[t.dataset.vk];const cd=t.closest('.card');cd.querySelector('.vp').innerHTML=vprice(it.v[t.value]);const sk=cd.querySelector('.sku');if(sk)sk.textContent='貨號 '+sku(it,t.value);refresh();return}
+  if(t.matches('select.vs')){const it=D.items[t.dataset.vk];const cd=t.closest('.card,.pd');cd.querySelector('.vp').innerHTML=vprice(it.v[t.value]);const sk=cd.querySelector('.sku');if(sk)sk.textContent='貨號 '+sku(it,t.value);refresh();return}
   /* 購物車換規格：改成新規格的 key，和已有的同規格合併數量 */
   if(t.matches('select[data-cs]')){const old=t.dataset.cs,nk=`${old.split(':')[0]}:${t.value}`;if(nk!==old){const c=cart[old];delete cart[old];if(cart[nk])cart[nk].q+=c.q;else cart[nk]={q:c.q,s:''}}save();lines();refresh();document.getElementById('out')?.setAttribute('hidden','')}});
-function route(){const h=location.hash.slice(1);if(h){q='';document.getElementById('q').value='';document.querySelectorAll('.qk button').forEach(b=>b.setAttribute('aria-pressed','false'))}if(h==='cart')cartView();else if(all.includes(h))cat(h);else home();refresh();window.scrollTo(0,0)}
+/* 商品詳細頁：大圖、名稱、價格規格、加入購物車，下面是成分表、食用方式（INFO 有資料才顯示）和同分類商品 */
+function detail(k){
+  const it=D.items[k];
+  if(!it||it.off){app.innerHTML=`<section class="chead"><div class="wrap"><a class="back" href="#">← 回首頁</a><h1>找不到這樣商品</h1><div>可能已經下架了，可以搜尋其他商品，或直接 LINE 我們詢問。</div></div></section>`;return}
+  const I=INFO[it.i],rel=(byCat[it.c]||[]).filter(x=>x!==it).slice(0,4);
+  const buy=it.v?`<span class="vp">${vprice(it.v[0])}</span><select class="vs" data-vk="${it.k}" aria-label="選擇規格">${it.v.map((v,j)=>`<option value="${j}">${esc(v.s)}</option>`).join('')}</select>`:price(it);
+  const facts=I?`<h2>成分表</h2><table class="ft">${I.sv?`<caption>${esc(I.sv)}</caption>`:''}<thead><tr><th scope="col">成分</th><th scope="col">每份含量</th></tr></thead><tbody>${I.f.map(([a,b,n])=>`<tr><th scope="row">${esc(a)}${n?`<small>${esc(n)}</small>`:''}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>${I.o?`<p class="sub ft2">其他成分：${esc(I.o)}</p>`:''}
+    <h2>食用方式</h2><div class="info"><p>${esc(I.u)}</p></div>
+    ${I.w?`<h2>注意事項</h2><div class="info"><ul>${I.w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+    <p class="sub" style="margin-top:12px">成分表與食用方式譯自原廠官網，實際內容以瓶身標示為準。</p>`
+    :`<h2>成分表</h2><div class="info"><p>這樣商品的成分表還在整理中，想先知道的話可以直接 LINE 我們。</p></div>`;
+  app.innerHTML=`<section class="chead pdh"><div class="wrap"><a class="back" href="#${it.c}" id="pback">← ${fromApp?'返回':esc(name[it.c])}</a></div></section>
+  <div class="wrap"><article class="pd">${pic(it,1)}<div><span class="br">${esc(it.b||'')}</span><h1>${esc(it.n)}</h1>${sku(it,0)?`<span class="sku">貨號 ${sku(it,0)}</span>`:''}${buy}${it.so?'<span class="sold">已售完</span>':`<button class="add" type="button" data-k="${it.k}">加入購物車</button>`}</div></article>
+  <section class="facts">${facts}</section>
+  ${rel.length?`<h2>${esc(name[it.c])}的其他商品</h2><div class="grid">${rel.map(x=>card(x)).join('')}</div>`:''}
+  <p class="note">本目錄商品皆為食品，非藥品，無醫療效能。價格與庫存以 LINE 確認為準。商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。付款方式只有 7-11 取貨付款，不提供刷卡。</p></div>`;
+  document.title=`${full(it)}｜${TITLE}`;
+}
+/* 從詳細頁按「←」回到原本的列表，並捲回原本的位置 */
+const TITLE=document.title,SCR={};let curH=location.hash.slice(1),fromApp=false;
+document.addEventListener('click',e=>{if(e.target.closest('#pback')&&fromApp){e.preventDefault();history.back()}});
+function route(){const h=location.hash.slice(1),same=h===curH,was=curH;SCR[curH]=window.scrollY;if(!same)fromApp=true;curH=h;
+  const pd=h.startsWith('p/');if(h&&!pd){q='';document.getElementById('q').value='';document.querySelectorAll('.qk button').forEach(b=>b.setAttribute('aria-pressed','false'))}
+  document.title=TITLE;if(h==='cart')cartView();else if(pd)detail(h.slice(2));else if(all.includes(h))cat(h);else home();refresh();
+  window.scrollTo(0,same?SCR[h]||0:!pd&&was.startsWith('p/')?SCR[h]||0:0)}
 addEventListener('hashchange',route);
 addEventListener('claude:export',e=>e.detail.setRows('#app',LIVE.map(it=>({分類:name[it.c],品牌:it.b||'',商品:it.n,價格:it.p?'NT$'+it.p:'請洽賣場'}))));
 route();

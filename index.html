@@ -250,6 +250,13 @@ const SKU={0:'LE002',1:'LE060',2:'LE099',3:'LE062',4:'LE003',5:'LE070',6:'NP02',
 const sku=(it,vi)=>{const s=SKU[it.i];return Array.isArray(s)?(vi!==undefined&&vi!==null&&vi!==''?s[vi]||'':''):s||''};
 D.items.forEach(it=>{const s=SPEC[it.i];if(!s)return;it.v=s.map(([n,p0,p])=>({s:n,p0,p:p!=null?p:Math.round(p0*SALE)}));const r=a=>{const lo=Math.min(...a),hi=Math.max(...a);return lo===hi?fmt(lo):`${fmt(lo)}–${fmt(hi)}`};it.p=r(it.v.map(v=>v.p));it.p0=r(it.v.map(v=>v.p0))});
 /* 購物車的 key：一般商品是 "商品編號"，多規格商品是 "商品編號:規格順序"（例如 "8:2"）。沒選規格的多規格商品 unit 是 null。 */
+/* 價格由蝦皮系統「更新網站價格」寫到接單系統；這裡讀回來蓋掉上面內建的價格。讀不到就沿用上一次存的，再沒有就用內建價格。 */
+function applyPrices(P){if(!P||typeof P!=='object')return false;let ch=false;const touched=new Set();const ok=x=>Number.isFinite(x)&&x>0&&x<1e6;
+Object.keys(P).forEach(key=>{const a=P[key];if(!Array.isArray(a))return;const[k,vi]=String(key).split(':');const it=D.items[k];if(!it||it.off)return;const p0=Math.round(a[0]),p=Math.round(a[1]);if(!ok(p0)||!ok(p))return;
+if(vi!==undefined){const v=it.v&&it.v[vi];if(!v)return;if(v.p!==p||v.p0!==p0){v.p=p;v.p0=p0;ch=true}touched.add(it)}
+else if(!it.v){const np=fmt(p),n0=fmt(p0);if(it.p!==np||it.p0!==n0){it.p=np;it.p0=n0;ch=true}}});
+touched.forEach(it=>{const r=a=>{const lo=Math.min(...a),hi=Math.max(...a);return lo===hi?fmt(lo):`${fmt(lo)}–${fmt(hi)}`};it.p=r(it.v.map(v=>v.p));it.p0=r(it.v.map(v=>v.p0))});return ch}
+try{applyPrices(JSON.parse(localStorage.getItem('le-prices-v1')))}catch(e){}
 const ent=key=>{const[k,vi]=String(key).split(':');const it=D.items[k];if(!it)return{};const v=it.v&&vi!==undefined?it.v[vi]:null;const unit=v?v.p:(it.v||!it.p||it.p.includes('–'))?null:num(it.p);return{k,vi,it,v,unit}};
 const minP=it=>it.v?Math.min(...it.v.map(v=>v.p)):num(String(it.p).split('–')[0]);
 let cart={};try{cart=JSON.parse(localStorage.getItem('catalog-cart-v1'))||{}}catch(e){}
@@ -336,7 +343,7 @@ const md=s=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s||'');return m?`${+m[2
 function vacMsg(){if(!VAC||!VAC.vacation)return'';if(VAC.msg)return VAC.msg;const a=md(VAC.from),b=md(VAC.to),r=a&&b?`${a}～${b} `:b?`即日起至 ${b} `:'';return VAC.pause?`${r}休假中，暫停接單${b?`，${b} 後恢復`:''}。有問題可以先 LINE 我們。`:`${r}休假中，期間訂單照常收，收假後依序出貨。`}
 function showVac(){const el=document.getElementById('vac'),m=vacMsg(),p=!!(VAC&&VAC.vacation&&VAC.pause);el.hidden=!m;el.classList.toggle('pause',p);el.innerHTML=m?`<div class="wrap"><b>${p?'暫停接單':'休假公告'}</b><span>${esc(m)}</span></div>`:'';const b=document.getElementById('sb');if(b&&!b.dataset.busy){b.disabled=p;b.textContent=p?'休假中，暫停接單':(ORDER_API?'送出訂單':'產生訂單')}}
 /* 不暫存：開網站、進購物車、切回這個分頁時都直接讀最新設定（讀不到就沿用上一次的） */
-function loadVac(){if(!ORDER_API)return;fetch(ORDER_API+'?action=config&_='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.ok){VAC=v;showVac()}}).catch(()=>{})}
+function loadVac(){if(!ORDER_API)return;fetch(ORDER_API+'?action=config&_='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.ok){VAC=v;showVac();if(v.prices&&applyPrices(v.prices)){try{localStorage.setItem('le-prices-v1',JSON.stringify(v.prices))}catch(e){}try{route()}catch(e){}}else if(v.prices){try{localStorage.setItem('le-prices-v1',JSON.stringify(v.prices))}catch(e){}}}}).catch(()=>{})}
 loadVac();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadVac()});
 function storeBox(){const s=lget(SK),el=document.getElementById('pk');if(!el)return;el.hidden=!(s.id&&s.addr);el.innerHTML=s.id&&s.addr?`<b>${esc(s.name)}門市</b>（店號 ${esc(s.id)}）<small>${esc(s.addr)}</small>`:''}
 function cartView(){

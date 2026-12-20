@@ -335,7 +335,9 @@ let VAC=null;
 const md=s=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s||'');return m?`${+m[2]}/${+m[3]}`:''};
 function vacMsg(){if(!VAC||!VAC.vacation)return'';if(VAC.msg)return VAC.msg;const a=md(VAC.from),b=md(VAC.to),r=a&&b?`${a}～${b} `:b?`即日起至 ${b} `:'';return VAC.pause?`${r}休假中，暫停接單${b?`，${b} 後恢復`:''}。有問題可以先 LINE 我們。`:`${r}休假中，期間訂單照常收，收假後依序出貨。`}
 function showVac(){const el=document.getElementById('vac'),m=vacMsg(),p=!!(VAC&&VAC.vacation&&VAC.pause);el.hidden=!m;el.classList.toggle('pause',p);el.innerHTML=m?`<div class="wrap"><b>${p?'暫停接單':'休假公告'}</b><span>${esc(m)}</span></div>`:'';const b=document.getElementById('sb');if(b&&!b.dataset.busy){b.disabled=p;b.textContent=p?'休假中，暫停接單':(ORDER_API?'送出訂單':'產生訂單')}}
-if(ORDER_API){let c=null;try{c=JSON.parse(sessionStorage.getItem('catalog-vac-v1'))}catch(e){}if(c&&Date.now()-c.t<600000){VAC=c.v;showVac()}else fetch(ORDER_API+'?action=config').then(r=>r.json()).then(v=>{VAC=v;try{sessionStorage.setItem('catalog-vac-v1',JSON.stringify({t:Date.now(),v}))}catch(e){}showVac()}).catch(()=>{})}
+/* 不暫存：開網站、進購物車、切回這個分頁時都直接讀最新設定（讀不到就沿用上一次的） */
+function loadVac(){if(!ORDER_API)return;fetch(ORDER_API+'?action=config&_='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.ok){VAC=v;showVac()}}).catch(()=>{})}
+loadVac();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadVac()});
 function storeBox(){const s=lget(SK),el=document.getElementById('pk');if(!el)return;el.hidden=!(s.id&&s.addr);el.innerHTML=s.id&&s.addr?`<b>${esc(s.name)}門市</b>（店號 ${esc(s.id)}）<small>${esc(s.addr)}</small>`:''}
 function cartView(){
   app.innerHTML=`<section class="chead"><div class="wrap"><a class="back" href="#">← 繼續選購</a><h1>購物車</h1><div>${ORDER_API?'選好商品、填好收件資料，送出訂單後會拿到訂單編號。':'選好商品、填好收件資料，產生訂單後傳到我們的 LINE。'}</div></div></section>
@@ -359,7 +361,7 @@ function cartView(){
   const f=lget(FK),s=lget(SK),el=i=>document.getElementById(i);
   for(const i of['fn','ph','li','nt'])if(el(i)&&f[i])el(i).value=f[i];
   if(s.id){el('st').value=s.name||'';el('sn').value=s.id}
-  storeBox();showVac();
+  storeBox();showVac();loadVac();
   el('of').addEventListener('input',e=>{const t=e.target;if(['fn','ph','li','nt'].includes(t.id)){const g=lget(FK);g[t.id]=t.value;lset(FK,g)}if(t.id==='st'||t.id==='sn'){const o=lget(SK),id=el('sn').value.replace(/\D/g,'');lset(SK,{id,name:el('st').value.trim().replace(/門市$/,''),addr:o.id===id?o.addr||'':''});storeBox()}});
   document.getElementById('of').addEventListener('submit',e=>{e.preventDefault();order()});
   document.getElementById('cp').addEventListener('click',()=>{const t=document.getElementById('ot').textContent,m=document.getElementById('cm');navigator.clipboard.writeText(t).then(()=>{m.textContent='已複製，請到 LINE 貼上送出'},()=>{m.textContent='無法自動複製，請長按上面的訂單文字選取複製'})});

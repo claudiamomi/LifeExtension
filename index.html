@@ -538,11 +538,13 @@ const price=it=>{if(!it.p)return '<span class="pr q">價格請洽賣場</span>';
 const vprice=v=>{const o=off({p:fmt(v.p),p0:fmt(v.p0)});return `<span class="pr">NT$${fmt(v.p)}</span>${o?`<span class="was"><s>原價 NT$${fmt(v.p0)}</s><em>${o}</em></span>`:''}`};
 const card=(it,rank)=>`<article class="card">${SPIMG.has(it.i)?pic(it,1):`<a class="pl" href="#p/${it.k}">${pic(it,1)}</a>`}${rank?`<span class="rk">${rank}</span>`:''}${it.so?'<span class="so">已售完</span>':''}<div class="tx"><span class="br">${esc(it.b||'')}</span><a class="nm" href="#p/${it.k}">${esc(it.n)}</a>${sku(it,0)?`<span class="sku">貨號 ${sku(it,0)}</span>`:''}${it.v?`<span class="vp">${vprice(it.v[0])}</span><select class="vs" data-vk="${it.k}" aria-label="選擇規格">${it.v.map((v,j)=>`<option value="${j}">${esc(v.s)}</option>`).join('')}</select>`:price(it)}${it.so?'':`<button class="add" type="button" data-k="${it.k}">加入購物車</button>`}</div></article>`;
 const byCat={};LIVE.forEach(it=>{(byCat[it.c]??=[]).push(it)});
-const BR=[['le','Life Extension','logo-le.png',1],['nc','Nutricost','logo-nc.png?v=2',1],['pf','PrimaForce','logo-pf.png',1],['sw','Sparkle Wellness','logo-sw.png',1],['np','NusaPure','logo-np.png',0]];
+const BR=[['le','Life Extension','logo-le.png',1],['nc','Nutricost','logo-nc.png?v=2',1],['pf','PrimaForce','logo-pf.png',1],['sw','Sparkle Wellness','logo-sw.png',1]];
 BR.forEach(([k,b])=>{name[k]=b+' 品牌專區';byCat[k]=LIVE.filter(it=>it.b===b)});
+/* NusaPure 品牌專區：只在分類列（Standard Process 後面），首頁品牌 logo 區不放 */
+name.np='NusaPure 品牌專區';byCat.np=LIVE.filter(it=>it.b==='NusaPure');
 /* 分類列：全部商品（不分類）、品牌專區、Standard Process、NusaPure 品牌專區，再接其他分類 */
 name.all='全部商品';byCat.all=[...LIVE];
-const all=['all',...BR.map(x=>x[0]).filter(x=>x!=='np'),'sp','np',...ids.filter(x=>x!=='sp')];
+const all=['all',...BR.map(x=>x[0]),'sp','np',...ids.filter(x=>x!=='sp')];
 all.forEach(c=>byCat[c].sort((a,b)=>b.s-a.s));
 const app=document.getElementById('app');
 let q='';

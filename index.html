@@ -139,6 +139,8 @@ h2::before{content:"";flex:none;width:4px;height:20px;border-radius:2px;backgrou
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 4px}
 .chips a{flex:none;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;min-height:38px;display:flex;align-items:center;color:var(--ink)}
 .chips a[aria-current]{background:var(--deep);color:#fff;border-color:var(--deep);font-weight:500}
+/* 手機：分類標籤排成一排左右滑，不佔滿第一個畫面；右邊淡出提示還有更多 */
+@media(max-width:599px){.chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:16px 16px 6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.chips.wrapall{flex-wrap:wrap;overflow:visible;margin:0;padding:16px 0 4px;-webkit-mask-image:none;mask-image:none}}
 
 .note{color:var(--mute);font-size:13px;margin:32px 0 40px;line-height:1.7;background:var(--card);border-radius:12px;padding:14px 16px;border-left:4px solid var(--brand)}
 .empty{color:var(--mute);padding:24px 0}
@@ -712,12 +714,15 @@ let q='';
 const norm=s=>String(s).toLowerCase().normalize('NFKC').replace(/[\s\-_,，、・.®™()（）/]+/g,'').replace(/氨/g,'胺').replace(/維他命/g,'維生素').replace(/谷/g,'穀').replace(/酰/g,'醯').replace(/堿/g,'鹼').replace(/[台臺]/g,'台');
 const SYN=[['鎂','magnesium','mag'],['魚油','omega','fishoil','磷蝦油','krill'],['葉黃素','lutein','玉米黃質','zeaxanthin'],['膠原','collagen','膠原蛋白'],['益生菌','probiotic','florassist'],['輔酶','coq10','q10','泛醇','ubiquinol'],['薑黃','curcumin','turmeric'],['肌酸','creatine'],['維生素c','vitaminc','維c','vitc'],['維生素d','vitamind','d3'],['維生素b','vitaminb','b群','bcomplex','b12','b6'],['鋅','zinc'],['鐵','iron'],['鈣','calcium'],['硒','selenium'],['葉酸','folate','folic'],['穀胱甘肽','glutathione'],['南非醉茄','ashwagandha','ksm66'],['茶胺酸','theanine'],['白藜蘆醇','resveratrol'],['槲皮素','quercetin'],['nad','nmn','煙醯胺'],['蝦青素','astaxanthin'],['玻尿酸','hyaluronic'],['神經醯胺','ceramide'],['乳鐵蛋白','lactoferrin'],['松樹皮','pinebark','pycnogenol','碧蘿芷'],['藍莓','blueberry','山桑子','bilberry'],['黑醋栗','blackcurrant'],['生物素','biotin','生物維生素'],['精胺酸','arginine'],['瓜胺酸','citrulline'],['牛磺酸','taurine'],['麩醯胺酸','glutamine','穀醯胺'],['睡眠','sleep','褪黑'],['消化酶','enzyme','酵素'],['肌醇','inositol'],['瑪卡','maca'],['鋸棕櫚','sawpalmetto','palmetto']].map(g=>g.map(norm));
 D.items.forEach(it=>{it.h=norm(it.n+' '+(it.b||'')+' '+[].concat(SKU[it.i]||[]).join(' '))});
+/* 次要比對：分類名稱＋成分表的成分名稱（不含其他成分）。品名直接符合的排前面，只在分類／成分符合的排後面 */
+D.items.forEach(it=>{const fs=[].concat(INFO[it.i]||[]).flatMap(I=>(I&&I.f||[]).filter(Array.isArray).map(f=>f[0]+' '+(f[2]||'')));it.h2=norm((name[it.c]||'')+' '+fs.join(' '))});
 function search(raw){
   let terms=raw.split(/\s+/).map(norm).filter(Boolean);
   if(!terms.length)return null;
   if(terms.length>1){const one=search(raw.replace(/\s+/g,''));if(one&&one.length)return one}
   const alts=terms.map(t=>{const set=new Set([t]);SYN.forEach(g=>{if(g.some(w=>w&&w.includes(t)))g.forEach(w=>set.add(w))});return [...set]});
-  return LIVE.filter(it=>alts.every(a=>a.some(w=>it.h.includes(w)))).sort((a,b)=>b.s-a.s);
+  const hit=(it,a)=>a.some(w=>it.h.includes(w))?2:a.some(w=>it.h2.includes(w))?1:0;
+  return LIVE.map(it=>{const m=alts.map(a=>hit(it,a));return m.includes(0)?null:[it,m.every(x=>x===2)?0:1]}).filter(Boolean).sort((a,b)=>a[1]-b[1]||b[0].s-a[0].s).map(x=>x[0]);
 }
 {const qi=document.getElementById('q');
  document.getElementById('sf').addEventListener('submit',e=>{e.preventDefault();qi.blur()});
@@ -727,7 +732,7 @@ function home(){
   const res=q?search(q):null;
   app.innerHTML=`<section class="hero"><div class="wrap"><h1>美國原裝・品牌授權<br>安心買到正品</h1><p>14 類、${LIVE.length} 樣美國原裝保健品，點分類看商品和價格，有問題直接 LINE 我們。</p></div></section>
   ${res?'':`<div class="wrap"><h2>品牌專區</h2><p class="sub">點品牌看該品牌全部商品</p><div class="logos">${BR.map(([k,b,f,a])=>`<a class="lg" href="#${k}">${f?`<img src="${f}" alt="${b}">`:`<b class="bn">${b}</b>`}<small>${a?'授權經銷・':''}${byCat[k].length} 樣商品</small></a>`).join('')}</div></div>`}
-  <div class="wrap">${res?`<h2>搜尋「${esc(q)}」：${res.length} 樣</h2>${res.length?`<div class="grid">${res.map(it=>card(it)).join('')}</div>`:'<p class="empty">找不到這樣商品，換個關鍵字試試，或直接私訊我們詢問。</p>'}`:`<h2>商品分類</h2><div class="cats">${['all',...ids].map(c=>`<a class="cat" href="#${c}">${pic(byCat[c][0])}<div><b>${esc(name[c])}</b><small>${byCat[c].length} 樣</small></div></a>`).join('')}</div>`}</div>
+  <div class="wrap">${res?`<h2>搜尋「${esc(q)}」：${res.length} 樣</h2>${res.length?`<div class="grid">${res.map(it=>card(it)).join('')}</div>`:`<p class="empty">找不到這樣商品，換個關鍵字試試、從下面的分類逛逛，或直接私訊我們詢問。</p><nav class="chips wrapall" aria-label="分類">${all.map(x=>`<a href="#${x}">${esc(name[x])}</a>`).join('')}</nav>`}`:`<h2>商品分類</h2><div class="cats">${['all',...ids].map(c=>`<a class="cat" href="#${c}">${pic(byCat[c][0])}<div><b>${esc(name[c])}</b><small>${byCat[c].length} 樣</small></div></a>`).join('')}</div>`}</div>
   ${res?'':`<section class="band"><div class="wrap"><h2>熱銷前 10 名</h2><div class="grid">${D.hot.filter(k=>!D.items[k].off).slice(0,10).map((k,j)=>card(D.items[k],j+1)).join('')}</div></div></section>`}
   ${!res&&byCat.sale.length?`<div class="wrap"><h2>🔥 出清特價</h2><p class="sub">數量有限，售完為止</p><div class="grid">${byCat.sale.map(it=>card(it)).join('')}</div></div>`:''}
   ${LINE_ID?`<div class="wrap"><a class="linebox" href="https://line.me/R/ti/p/${encodeURIComponent(LINE_ID)}" target="_blank" rel="noopener"><span><b>有問題？直接 LINE 我們</b><small>問價格、庫存、規格都可以・LINE ID ${esc(LINE_ID)}</small></span><i>加好友</i></a></div>`:''}
@@ -735,7 +740,7 @@ function home(){
 }
 function cat(c){
   app.innerHTML=`<section class="chead"><div class="wrap"><a class="back" href="#">← 全部分類</a><h1>${esc(name[c])}</h1><div>${byCat[c].length} 樣商品，依熱銷排序</div><a class="buy" href="#cart">查看購物車・結帳</a></div></section>
-  <div class="wrap"><nav class="chips" aria-label="分類">${all.map(x=>`<a href="#${x}"${x===c?' aria-current="page"':''}>${esc(name[x])}</a>`).join('')}</nav><h2 style="margin-top:16px">全部商品</h2><div class="grid">${byCat[c].map(it=>card(it)).join('')}</div><p class="note">本目錄商品皆為食品，非藥品，無醫療效能。價格與庫存以 LINE 確認為準。商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。付款方式只有 7-11 取貨付款，不提供刷卡。</p></div>`;
+  <div class="wrap"><nav class="chips" aria-label="分類">${all.map(x=>`<a href="#${x}"${x===c?' aria-current="page"':''}>${esc(name[x])}</a>`).join('')}</nav><h2 style="margin-top:16px">${c==='all'?'全部商品':esc(name[c])}</h2><div class="grid">${byCat[c].map(it=>card(it)).join('')}</div><p class="note">本目錄商品皆為食品，非藥品，無醫療效能。價格與庫存以 LINE 確認為準。商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。付款方式只有 7-11 取貨付款，不提供刷卡。</p></div>`;
   document.querySelector('.chips [aria-current]')?.scrollIntoView({inline:'center',block:'nearest'});
 }
 /* 7-11 地圖選好門市後，接單系統會帶 ?store=店號&sname=店名&saddr=地址#cart 回來：存起來、把網址清乾淨 */

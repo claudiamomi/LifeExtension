@@ -726,10 +726,10 @@ function search(raw){
 function home(){
   const res=q?search(q):null;
   app.innerHTML=`<section class="hero"><div class="wrap"><h1>美國原裝・品牌授權<br>安心買到正品</h1><p>14 類、${LIVE.length} 樣美國原裝保健品，點分類看商品和價格，有問題直接 LINE 我們。</p></div></section>
-  ${!res&&byCat.sale.length?`<div class="wrap"><h2>🔥 出清特價</h2><p class="sub">數量有限，售完為止</p><div class="grid">${byCat.sale.map(it=>card(it)).join('')}</div></div>`:''}
   ${res?'':`<div class="wrap"><h2>品牌專區</h2><p class="sub">點品牌看該品牌全部商品</p><div class="logos">${BR.map(([k,b,f,a])=>`<a class="lg" href="#${k}">${f?`<img src="${f}" alt="${b}">`:`<b class="bn">${b}</b>`}<small>${a?'授權經銷・':''}${byCat[k].length} 樣商品</small></a>`).join('')}</div></div>`}
   <div class="wrap">${res?`<h2>搜尋「${esc(q)}」：${res.length} 樣</h2>${res.length?`<div class="grid">${res.map(it=>card(it)).join('')}</div>`:'<p class="empty">找不到這樣商品，換個關鍵字試試，或直接私訊我們詢問。</p>'}`:`<h2>商品分類</h2><div class="cats">${['all',...ids].map(c=>`<a class="cat" href="#${c}">${pic(byCat[c][0])}<div><b>${esc(name[c])}</b><small>${byCat[c].length} 樣</small></div></a>`).join('')}</div>`}</div>
   ${res?'':`<section class="band"><div class="wrap"><h2>熱銷前 10 名</h2><div class="grid">${D.hot.filter(k=>!D.items[k].off).slice(0,10).map((k,j)=>card(D.items[k],j+1)).join('')}</div></div></section>`}
+  ${!res&&byCat.sale.length?`<div class="wrap"><h2>🔥 出清特價</h2><p class="sub">數量有限，售完為止</p><div class="grid">${byCat.sale.map(it=>card(it)).join('')}</div></div>`:''}
   ${LINE_ID?`<div class="wrap"><a class="linebox" href="https://line.me/R/ti/p/${encodeURIComponent(LINE_ID)}" target="_blank" rel="noopener"><span><b>有問題？直接 LINE 我們</b><small>問價格、庫存、規格都可以・LINE ID ${esc(LINE_ID)}</small></span><i>加好友</i></a></div>`:''}
   <div class="wrap"><p class="note">本目錄商品皆為食品，非藥品，無醫療效能。價格與庫存以 LINE 確認為準。商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。付款方式只有 7-11 取貨付款，不提供刷卡。</p></div>`;
 }

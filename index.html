@@ -854,7 +854,7 @@ function factsHTML(it,vi){
 /* 從詳細頁按「←」回到原本的列表，並捲回原本的位置 */
 const TITLE=document.title,SCR={};let curH=location.hash.slice(1),fromApp=false;
 document.addEventListener('click',e=>{if(e.target.closest('#pback')&&fromApp){e.preventDefault();history.back()}});
-function route(){const h=location.hash.slice(1),same=h===curH,was=curH;SCR[curH]=window.scrollY;if(!same)fromApp=true;curH=h;
+function route(){if(location.href.endsWith('#'))history.replaceState(history.state,'',location.pathname+location.search); /* 回首頁時網址不留尾巴的 # */const h=location.hash.slice(1),same=h===curH,was=curH;SCR[curH]=window.scrollY;if(!same)fromApp=true;curH=h;
   const pd=h.startsWith('p/');if(h&&!pd){q='';document.getElementById('q').value='';document.querySelectorAll('.qk button').forEach(b=>b.setAttribute('aria-pressed','false'))}
   document.title=TITLE;if(h==='cart')cartView();else if(pd)detail(h.slice(2));else if(all.includes(h))cat(h);else home();refresh();
   window.scrollTo(0,same?SCR[h]||0:!pd&&was.startsWith('p/')?SCR[h]||0:0)}

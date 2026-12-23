@@ -142,6 +142,7 @@ h2::before{content:"";flex:none;width:4px;height:20px;border-radius:2px;backgrou
 /* 手機：分類標籤排成一排左右滑，不佔滿第一個畫面；右邊淡出提示還有更多 */
 @media(max-width:599px){.chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:16px 16px 6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.chips.wrapall{flex-wrap:wrap;overflow:visible;margin:0;padding:16px 0 4px;-webkit-mask-image:none;mask-image:none}}
 
+.note ol{margin:0;padding-left:1.4em}.note li+li{margin-top:4px}.note p{margin:8px 0 0}
 .note{color:var(--mute);font-size:13px;margin:32px 0 40px;line-height:1.7;background:var(--card);border-radius:12px;padding:14px 16px;border-left:4px solid var(--brand)}
 .empty{color:var(--mute);padding:24px 0}
 .linebox{display:flex;align-items:center;gap:12px;margin-top:28px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;text-decoration:none;color:var(--ink);border:1px solid transparent;transition:border-color .15s,box-shadow .15s}
@@ -712,6 +713,8 @@ name.all='全部商品';byCat.all=[...LIVE];
 name.sale='🔥 出清特價';byCat.sale=LIVE.filter(it=>it.sale);
 const all=['all',...(byCat.sale.length?['sale']:[]),...BR.map(x=>x[0]),'sp','np',...ids.filter(x=>x!=='sp')];
 all.forEach(c=>byCat[c].sort((a,b)=>b.s-a.s));
+/* 頁面最下方的說明（首頁、分類頁、商品頁、購物車共用）；購物車另加個資說明 */
+const NOTE=(extra='')=>`<div class="note"><ol><li>本目錄商品皆為保健食品，非藥品，沒有醫療效果，不能用來取代藥物。</li><li>價格與庫存以 LINE 確認為準。商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。付款方式只有 7-11 取貨付款，不提供刷卡。</li><li>空運約 15～20 天抵台，視清關速度而定，現貨二日內出貨！</li></ol>${extra?`<p>${extra}</p>`:''}</div>`;
 const app=document.getElementById('app');
 let q='';
 const norm=s=>String(s).toLowerCase().normalize('NFKC').replace(/[\s\-_,，、・.®™()（）/]+/g,'').replace(/氨/g,'胺').replace(/維他命/g,'維生素').replace(/谷/g,'穀').replace(/酰/g,'醯').replace(/堿/g,'鹼').replace(/[台臺]/g,'台');
@@ -740,13 +743,13 @@ function home(){
   ${res?'':`<section class="band"><div class="wrap"><h2>熱銷前 10 名</h2><div class="grid">${D.hot.filter(k=>!D.items[k].off).slice(0,10).map((k,j)=>card(D.items[k],j+1)).join('')}</div></div></section>`}
   ${!res&&byCat.sale.length?`<div class="wrap"><h2>🔥 出清特價</h2><p class="sub">數量有限，售完為止</p><div class="grid">${byCat.sale.map(it=>card(it)).join('')}</div></div>`:''}
   ${LINE_ID?`<div class="wrap"><a class="linebox" href="https://line.me/R/ti/p/${encodeURIComponent(LINE_ID)}" target="_blank" rel="noopener"><span><b>有問題？直接 LINE 我們</b><small>問價格、庫存、規格都可以・LINE ID ${esc(LINE_ID)}</small></span><i>加好友</i></a></div>`:''}
-  <div class="wrap"><p class="note">本目錄商品皆為食品，非藥品，無醫療效能。價格與庫存以 LINE 確認為準。商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。付款方式只有 7-11 取貨付款，不提供刷卡。</p></div>`;
+  <div class="wrap">${NOTE()}</div>`;
   /* 「你上次買過」的多規格商品：預選上次買的規格 */
   const last=lastItems();document.querySelectorAll('.again select.vs').forEach(s=>{const x=last.find(x=>x.k.startsWith(s.dataset.vk+':'));if(x){s.value=x.k.split(':')[1];s.dispatchEvent(new Event('change',{bubbles:true}))}});
 }
 function cat(c){
   app.innerHTML=`<section class="chead"><div class="wrap"><a class="back" href="#">← 全部分類</a><h1>${esc(name[c])}</h1><div>${byCat[c].length} 樣商品，依熱銷排序</div><a class="buy" href="#cart">查看購物車・結帳</a></div></section>
-  <div class="wrap"><nav class="chips" aria-label="分類">${all.map(x=>`<a href="#${x}"${x===c?' aria-current="page"':''}>${esc(name[x])}</a>`).join('')}</nav><h2 style="margin-top:16px">${c==='all'?'全部商品':esc(name[c])}</h2><div class="grid">${byCat[c].map(it=>card(it)).join('')}</div><p class="note">本目錄商品皆為食品，非藥品，無醫療效能。價格與庫存以 LINE 確認為準。商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。付款方式只有 7-11 取貨付款，不提供刷卡。</p></div>`;
+  <div class="wrap"><nav class="chips" aria-label="分類">${all.map(x=>`<a href="#${x}"${x===c?' aria-current="page"':''}>${esc(name[x])}</a>`).join('')}</nav><h2 style="margin-top:16px">${c==='all'?'全部商品':esc(name[c])}</h2><div class="grid">${byCat[c].map(it=>card(it)).join('')}</div>${NOTE()}</div>`;
   document.querySelector('.chips [aria-current]')?.scrollIntoView({inline:'center',block:'nearest'});
 }
 /* 7-11 地圖選好門市後，接單系統會帶 ?store=店號&sname=店名&saddr=地址#cart 回來：存起來、把網址清乾淨 */
@@ -780,7 +783,7 @@ function cartView(){
   </form>
   <section id="out" hidden><h2 id="oh">你的訂單</h2><pre id="ot"></pre><div class="acts"><button class="go" type="button" id="cp">複製訂單</button>${LINE_ID?'<a class="go alt" id="ln" href="#" target="_blank" rel="noopener">用 LINE 傳送訂單</a>':''}<span id="cm" class="sub" role="status"></span></div>
   <p class="sub" id="os"></p></section>
-  <p class="note">本目錄商品皆為食品，非藥品，無醫療效能。${ORDER_API?'你填的姓名、手機和門市只用來安排出貨，會存在我們的訂單系統，不會用在其他用途。':'你填的姓名、電話和門市只會出現在你自己傳出的訊息裡，這個頁面不會留存。'}</p></div>`;
+  ${NOTE(ORDER_API?'你填的姓名、手機和門市只用來安排出貨，會存在我們的訂單系統，不會用在其他用途。':'你填的姓名、電話和門市只會出現在你自己傳出的訊息裡，這個頁面不會留存。')}</div>`;
   lines();
   /* 帶入上次填的資料和選好的門市（去 7-11 地圖選完回來時不用重填） */
   const f=lget(FK),s=lget(SK),el=i=>document.getElementById(i);
@@ -873,14 +876,14 @@ function detail(k){
   <div class="wrap"><article class="pd">${pic(it,1)}<div><span class="br">${esc(it.b||'')}</span><h1>${esc(it.n)}</h1>${it.nt?`<p class="snote">${esc(it.nt)}</p>`:''}${sku(it,0)?`<span class="sku">貨號 ${sku(it,0)}</span>`:''}${buy}${it.so?'<span class="sold">已售完</span>':`<button class="add" type="button" data-k="${it.k}">加入購物車</button>`}</div></article>
   <section class="facts">${factsHTML(it,0)}</section>
   ${rel.length?`<h2>${esc(name[it.c])}的其他商品</h2><div class="grid">${rel.map(x=>card(x)).join('')}</div>`:''}
-  <p class="note">本目錄商品皆為食品，非藥品，無醫療效能。價格與庫存以 LINE 確認為準。商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。付款方式只有 7-11 取貨付款，不提供刷卡。</p></div>`;
+  ${NOTE()}</div>`;
   document.title=`${full(it)}｜${TITLE}`;
 }
 /* 成分表區塊：多規格商品的 INFO 是陣列（順序同 SPEC），依選到的規格顯示 */
 function factsHTML(it,vi){
   let I=INFO[it.i];if(Array.isArray(I))I=I[vi]||I[0];
   return I?`<h2>成分表</h2><table class="ft">${I.sv?`<caption>${esc(I.sv)}</caption>`:''}<thead><tr><th scope="col">成分</th><th scope="col">每份含量</th></tr></thead><tbody>${I.f.map(([a,b,n])=>b===undefined?`<tr><th colspan="2" class="grp" scope="rowgroup">${esc(a)}</th></tr>`:`<tr><th scope="row">${esc(a)}${n?`<small>${esc(n)}</small>`:''}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>${I.o?`<p class="sub ft2">其他成分：${esc(I.o)}</p>`:''}
-    <h2>食用方式</h2><div class="info"><p>${esc(I.u)}</p></div>
+    <h2>食用方式</h2><div class="info"><p>${esc(I.u)}${/[。！？]$/.test(I.u)?'':'。'}<br>請勿超過每日建議用量，多食無益。</p></div>
     ${I.w?`<h2>注意事項</h2><div class="info"><ul>${I.w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
     <p class="sub" style="margin-top:12px">成分表與食用方式譯自原廠官網，實際內容以瓶身標示為準。</p>`
     :`<h2>成分表</h2><div class="info"><p>這樣商品的成分表還在整理中，想先知道的話可以直接 LINE 我們。</p></div>`;

@@ -183,6 +183,9 @@ form.order input,form.order textarea,.spec input{font-size:16px;padding:10px 12p
 form.order input:focus,form.order textarea:focus,.spec input:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(26,95,180,.15)}
 form.order small{color:var(--mute);font-weight:400}
 .go{min-height:50px;border:0;border-radius:12px;background:var(--deep);color:#fff;font-weight:700;font-size:16px;cursor:pointer;padding:0 22px;box-shadow:0 4px 12px rgba(13,60,140,.22)}
+/* 上次買過・湊免運推薦 */
+.again{margin-top:4px}.again .go{width:100%;max-width:360px;margin-top:4px}
+.fill{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}.fill h3{font-size:16px;margin:0 0 4px;color:var(--navy)}
 .go:hover{background:var(--brand)}
 .go.alt{background:#06c755;box-shadow:0 4px 12px rgba(6,199,85,.25)}
 .go.alt:hover{background:#05b34c}
@@ -731,12 +734,15 @@ function search(raw){
 function home(){
   const res=q?search(q):null;
   app.innerHTML=`<section class="hero"><div class="wrap"><h1>美國原裝・品牌授權<br>安心買到正品</h1><p>14 類、${LIVE.length} 樣美國原裝保健品，點分類看商品和價格，有問題直接 LINE 我們。</p></div></section>
+  ${res?'':`<div class="wrap">${againHTML(1)}</div>`}
   ${res?'':`<div class="wrap"><h2>品牌專區</h2><p class="sub">點品牌看該品牌全部商品</p><div class="logos">${BR.map(([k,b,f,a])=>`<a class="lg" href="#${k}">${f?`<img src="${f}" alt="${b}">`:`<b class="bn">${b}</b>`}<small>${a?'授權經銷・':''}${byCat[k].length} 樣商品</small></a>`).join('')}</div></div>`}
   <div class="wrap">${res?`<h2>搜尋「${esc(q)}」：${res.length} 樣</h2>${res.length?`<div class="grid">${res.map(it=>card(it)).join('')}</div>`:`<p class="empty">找不到這樣商品，換個關鍵字試試、從下面的分類逛逛，或直接私訊我們詢問。</p><nav class="chips wrapall" aria-label="分類">${all.map(x=>`<a href="#${x}">${esc(name[x])}</a>`).join('')}</nav>`}`:`<h2>商品分類</h2><div class="cats">${['all',...ids].map(c=>`<a class="cat" href="#${c}">${pic(byCat[c][0])}<div><b>${esc(name[c])}</b><small>${byCat[c].length} 樣</small></div></a>`).join('')}</div>`}</div>
   ${res?'':`<section class="band"><div class="wrap"><h2>熱銷前 10 名</h2><div class="grid">${D.hot.filter(k=>!D.items[k].off).slice(0,10).map((k,j)=>card(D.items[k],j+1)).join('')}</div></div></section>`}
   ${!res&&byCat.sale.length?`<div class="wrap"><h2>🔥 出清特價</h2><p class="sub">數量有限，售完為止</p><div class="grid">${byCat.sale.map(it=>card(it)).join('')}</div></div>`:''}
   ${LINE_ID?`<div class="wrap"><a class="linebox" href="https://line.me/R/ti/p/${encodeURIComponent(LINE_ID)}" target="_blank" rel="noopener"><span><b>有問題？直接 LINE 我們</b><small>問價格、庫存、規格都可以・LINE ID ${esc(LINE_ID)}</small></span><i>加好友</i></a></div>`:''}
   <div class="wrap"><p class="note">本目錄商品皆為食品，非藥品，無醫療效能。價格與庫存以 LINE 確認為準。商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。付款方式只有 7-11 取貨付款，不提供刷卡。</p></div>`;
+  /* 「你上次買過」的多規格商品：預選上次買的規格 */
+  const last=lastItems();document.querySelectorAll('.again select.vs').forEach(s=>{const x=last.find(x=>x.k.startsWith(s.dataset.vk+':'));if(x){s.value=x.k.split(':')[1];s.dispatchEvent(new Event('change',{bubbles:true}))}});
 }
 function cat(c){
   app.innerHTML=`<section class="chead"><div class="wrap"><a class="back" href="#">← 全部分類</a><h1>${esc(name[c])}</h1><div>${byCat[c].length} 樣商品，依熱銷排序</div><a class="buy" href="#cart">查看購物車・結帳</a></div></section>
@@ -785,11 +791,23 @@ function cartView(){
   document.getElementById('of').addEventListener('submit',e=>{e.preventDefault();order()});
   document.getElementById('cp').addEventListener('click',()=>{const t=document.getElementById('ot').textContent,m=document.getElementById('cm');navigator.clipboard.writeText(t).then(()=>{m.textContent='已複製，請到 LINE 貼上送出'},()=>{m.textContent='無法自動複製，請長按上面的訂單文字選取複製'})});
 }
+/* 上次訂購：訂單送出成功時記在客人自己的手機（只記商品和數量），首頁與空購物車顯示「全部再買一次」 */
+const LK='catalog-last-v1';
+function lastItems(){const L=lget(LK);return(L.items||[]).filter(x=>{const{it,vi,v}=ent(x.k);return it&&!it.off&&!it.so&&(vi===undefined||v)})}
+function reorder(){lastItems().forEach(x=>{const c=cart[x.k]||{q:0,s:x.s||''},m=mxOf(x.k);c.q=m?Math.min(m,c.q+x.q):c.q+x.q;cart[x.k]=c});save();refresh()}
+function againHTML(cards){const L=lget(LK),xs=lastItems();if(!xs.length)return'';const its=[...new Set(xs.map(x=>ent(x.k).it))];
+  return `<section class="again"><h2>你上次買過</h2><p class="sub">${md(L.d)?md(L.d)+' 訂購・':''}${its.length} 樣商品${cards?'':`：${its.map(it=>esc(it.n)).join('、')}`}</p>${cards?`<div class="rail">${its.map(it=>card(it)).join('')}</div>`:''}<button class="go" type="button" data-reorder>全部再買一次</button></section>`}
+/* 湊免運推薦：還差 gap 元免運時，推薦價格剛好補足的商品（同分類優先，再依熱銷）；多規格與已在購物車的商品不推 */
+function fillHTML(gap){const inC=new Set(Object.keys(cart).map(k=>k.split(':')[0])),cats=new Set([...inC].map(k=>(D.items[k]||{}).c));
+  const pr=it=>num(it.p),pool=LIVE.filter(it=>!it.so&&!it.v&&it.p&&!String(it.p).includes('–')&&!inC.has(String(it.k)));
+  let pick=pool.filter(it=>pr(it)>=gap&&pr(it)<=gap+800).sort((a,b)=>(cats.has(b.c)-cats.has(a.c))||b.s-a.s).slice(0,6);
+  if(pick.length<4)pick=pick.concat(pool.filter(it=>pr(it)>gap+800).sort((a,b)=>pr(a)-pr(b)).slice(0,4-pick.length));
+  return pick.length?`<div class="fill"><h3>湊免運推薦</h3><p class="sub">加一樣就免運</p><div class="rail">${pick.map(it=>card(it)).join('')}</div></div>`:''}
 function lines(){
   const el=document.getElementById('lines');const ks=Object.keys(cart);
-  if(!ks.length){el.innerHTML='<p class="empty">購物車是空的，<a href="#">回去挑商品</a>。</p>';return}
+  if(!ks.length){el.innerHTML='<p class="empty">購物車是空的，<a href="#">回去挑商品</a>。</p>'+againHTML();return}
   const {t,open,ship,gap,total}=sums();
-  el.innerHTML=ks.map(k=>{const{it,v,vi,unit}=ent(k),c=cart[k];const spec=it.v?`<label class="spec">規格<select data-cs="${k}">${vi===undefined?'<option value="" selected disabled>請選擇規格</option>':''}${it.v.map((x,j)=>`<option value="${j}"${String(j)===vi?' selected':''}>${esc(x.s)}・NT$${fmt(x.p)}</option>`).join('')}</select></label>`:unit===null?`<label class="spec">要哪個規格？<input data-spec="${k}" value="${esc(c.s||'')}" placeholder="例：400mg 60顆"></label>`:'';return `<div class="line">${pic(it)}<div>${it.b?`<span class="br">${esc(it.b)}</span>`:''}<b>${esc(it.n)}</b>${sku(it,vi)?`<span class="sku">貨號 ${sku(it,vi)}</span>`:''}<span class="pr">${unit!==null?`NT$${fmt(unit)}${c.q>1?` × ${c.q} ＝ NT$${fmt(unit*c.q)}`:''}`:`NT$${esc(it.p)}（依規格）`}</span>${spec}<div class="qty"><button type="button" data-dec="${k}" aria-label="減一件">−</button><span>${c.q}</span><button type="button" data-inc="${k}"${mxOf(k)&&c.q>=mxOf(k)?' disabled title="限購 '+mxOf(k)+' 件"':''} aria-label="加一件">+</button><button type="button" class="rm" data-rm="${k}">移除</button></div></div></div>`}).join('')+`<p class="sub" style="margin-top:14px">商品合計 NT$${fmt(t)}${open?`＋${open} 樣還沒選規格`:''}<br>運費 ${ship?`NT$${SHIP_FEE}`:'免運'}</p><p class="tot">應付總額 NT$${fmt(total)}${open?'＋未選規格商品':''}</p>${gap?`<p class="sub">再買 NT$${fmt(gap)} 就免運</p>`:''}${open?`<p class="sub">請先幫每樣商品選好規格，才能算出總額。</p>`:''}<p class="sub">運費規則：商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。<br>付款方式：7-11 取貨付款，不提供刷卡。</p>`;
+  el.innerHTML=ks.map(k=>{const{it,v,vi,unit}=ent(k),c=cart[k];const spec=it.v?`<label class="spec">規格<select data-cs="${k}">${vi===undefined?'<option value="" selected disabled>請選擇規格</option>':''}${it.v.map((x,j)=>`<option value="${j}"${String(j)===vi?' selected':''}>${esc(x.s)}・NT$${fmt(x.p)}</option>`).join('')}</select></label>`:unit===null?`<label class="spec">要哪個規格？<input data-spec="${k}" value="${esc(c.s||'')}" placeholder="例：400mg 60顆"></label>`:'';return `<div class="line">${pic(it)}<div>${it.b?`<span class="br">${esc(it.b)}</span>`:''}<b>${esc(it.n)}</b>${sku(it,vi)?`<span class="sku">貨號 ${sku(it,vi)}</span>`:''}<span class="pr">${unit!==null?`NT$${fmt(unit)}${c.q>1?` × ${c.q} ＝ NT$${fmt(unit*c.q)}`:''}`:`NT$${esc(it.p)}（依規格）`}</span>${spec}<div class="qty"><button type="button" data-dec="${k}" aria-label="減一件">−</button><span>${c.q}</span><button type="button" data-inc="${k}"${mxOf(k)&&c.q>=mxOf(k)?' disabled title="限購 '+mxOf(k)+' 件"':''} aria-label="加一件">+</button><button type="button" class="rm" data-rm="${k}">移除</button></div></div></div>`}).join('')+`<p class="sub" style="margin-top:14px">商品合計 NT$${fmt(t)}${open?`＋${open} 樣還沒選規格`:''}<br>運費 ${ship?`NT$${SHIP_FEE}`:'免運'}</p><p class="tot">應付總額 NT$${fmt(total)}${open?'＋未選規格商品':''}</p>${gap?`<p class="sub">再買 NT$${fmt(gap)} 就免運</p>${fillHTML(gap)}`:''}${open?`<p class="sub">請先幫每樣商品選好規格，才能算出總額。</p>`:''}<p class="sub">運費規則：商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。<br>付款方式：7-11 取貨付款，不提供刷卡。</p>`;
 }
 async function order(){
   const er=document.getElementById('er'),v=i=>(document.getElementById(i)?.value||'').trim();
@@ -827,14 +845,15 @@ async function order(){
   document.getElementById('oh').textContent=no?`訂單已送出・編號 ${no}`:'你的訂單';
   document.getElementById('os').textContent=no?`我們已經收到你的訂單。${LINE_ID?'也請按「用 LINE 傳送訂單」通知我們一聲。':''}確認後會安排出貨，商品到店時 7-11 會傳簡訊通知你取貨付款。`:failed?`系統暫時無法送出訂單，已改成產生訂單文字。${send}我們確認後會安排出貨。`:`${send}我們確認後，會在 LINE 傳賣貨便結帳連結給你。`;
   er.textContent='';
-  if(no){cart={};save();refresh();lines();document.getElementById('of').hidden=true;const g=lget(FK);delete g.nt;lset(FK,g)}
+  if(no){lset(LK,{d:new Date().toISOString().slice(0,10),items:ks.map(k=>({k,q:cart[k].q,s:cart[k].s||''}))});cart={};save();refresh();lines();document.getElementById('of').hidden=true;const g=lget(FK);delete g.nt;lset(FK,g)}
   const o=document.getElementById('out');o.hidden=false;o.scrollIntoView({block:'start'});
 }
 /* 商品卡兩張圖：滑動時圓點跟著換，點圖切到另一張 */
 document.addEventListener('scroll',e=>{const s=e.target;if(!s.classList||!s.classList.contains('sl'))return;const n=Math.round(s.scrollLeft/s.clientWidth);s.nextElementSibling.querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===n))},true);
 document.addEventListener('click',e=>{const s=e.target.closest('.sl');if(s){s.scrollTo({left:s.scrollLeft>0?0:s.clientWidth,behavior:'smooth'});return}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.k!==undefined){const key=cardKey(b);const c=cart[key]||{q:0,s:''};const m=mxOf(key);if(m&&c.q>=m){refresh();return}c.q++;cart[key]=c;save();refresh();return}
+  if(d.k!==undefined){const key=cardKey(b);const c=cart[key]||{q:0,s:''};const m=mxOf(key);if(m&&c.q>=m){refresh();return}c.q++;cart[key]=c;save();refresh();if(location.hash==='#cart')lines();return}
+  if(d.reorder!==undefined){reorder();if(location.hash==='#cart')lines();else location.hash='cart';return}
   const k=d.inc??d.dec??d.rm;if(k===undefined)return;
   if(d.inc!==undefined){const m=mxOf(k);if(!(m&&cart[k].q>=m))cart[k].q++}else if(d.dec!==undefined){cart[k].q--;if(cart[k].q<1)delete cart[k]}else delete cart[k];
   save();lines();refresh();document.getElementById('out')?.setAttribute('hidden','')});

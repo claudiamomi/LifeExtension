@@ -716,7 +716,7 @@ const all=['all',...(byCat.sale.length?['sale']:[]),...BR.map(x=>x[0]),'sp','np'
 all.forEach(c=>byCat[c].sort((a,b)=>b.s-a.s));
 /* Life Extension 商品頁：原廠瓶蓋更換說明（圖取自原廠官網說明，左藍蓋、右黑蓋） */
 const CAPS=`<h2>關於瓶蓋</h2><div class="info caps"><img src="img/le/caps.jpg" width="346" height="156" loading="lazy" alt="Life Extension 原本的藍色瓶蓋與替代用的黑色瓶蓋"><p>因塑膠原料供應短缺，Life Extension 部分商品暫時改用不同的瓶蓋，例如：</p><ul><li>黑色瓶蓋（原本是藍色）</li><li>瓶蓋上的銀色印字比較模糊</li><li>沒有 logo 的純黑瓶蓋，有些是掀蓋式</li></ul><p>原廠表示，這只是暫時改用不同的瓶子，不影響內容物的品質與安全。</p></div>`;
-/* 頁面最下方的說明（首頁、分類頁、商品頁、購物車共用）；購物車另加個資說明 */
+/* 頁面最下方的說明（首頁、分類頁、商品頁、購物車共用） */
 const NOTE=(extra='')=>`<div class="note"><ol><li>本目錄商品皆為保健食品，非藥品，沒有醫療效果，不能用來取代藥物。</li><li>價格與庫存以 LINE 確認為準。商品滿 NT$1,500 免運，未滿收賣貨便運費 NT$38。付款方式只有 7-11 取貨付款，不提供刷卡。</li><li>預購商品空運約 15～20 天抵台（視清關速度而定）；現貨商品於 2 個工作天內出貨。</li></ol>${extra?`<p>${extra}</p>`:''}</div>`;
 const app=document.getElementById('app');
 let q='';
@@ -786,7 +786,7 @@ function cartView(){
   </form>
   <section id="out" hidden><h2 id="oh">你的訂單</h2><pre id="ot"></pre><div class="acts"><button class="go" type="button" id="cp">複製訂單</button>${LINE_ID?'<a class="go alt" id="ln" href="#" target="_blank" rel="noopener">用 LINE 傳送訂單</a>':''}<span id="cm" class="sub" role="status"></span></div>
   <p class="sub" id="os"></p></section>
-  ${NOTE(ORDER_API?'你填的姓名、手機和門市只用來安排出貨，會存在我們的訂單系統，不會用在其他用途。':'你填的姓名、電話和門市只會出現在你自己傳出的訊息裡，這個頁面不會留存。')}</div>`;
+  ${NOTE()}</div>`;
   lines();
   /* 帶入上次填的資料和選好的門市（去 7-11 地圖選完回來時不用重填） */
   const f=lget(FK),s=lget(SK),el=i=>document.getElementById(i);

@@ -257,6 +257,18 @@ form.order small{color:var(--mute);font-weight:400}
 @media(min-width:1140px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
 </style>
+<!-- ===== 流量統計（Google Analytics 4）=====
+     把下面 GA_ID 的空字串換成你的「評估 ID」（G- 開頭，例如 'G-AB12CD34EF'）就會開始統計。
+     留空時不載入任何統計程式，網站行為完全不變。 -->
+<script>
+window.GA_ID='';
+if(window.GA_ID){
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+  gtag('js',new Date());
+  gtag('config',window.GA_ID,{send_page_view:false}); /* 網站用 # 切換頁面，頁面瀏覽由下方程式自己送，避免漏算或重複 */
+  var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(window.GA_ID);document.head.appendChild(s);
+}
+</script>
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="logo" href="#" aria-label="Life Extension 授權經銷商品目錄"><img src="logo-le.png" alt="Life Extension" width="660" height="251"><span>授權經銷商品目錄</span></a><a class="cartlink" href="#cart">購物車 <b id="cc">0</b></a></div></header>
@@ -903,6 +915,63 @@ addEventListener('hashchange',route);
 addEventListener('claude:export',e=>e.detail.setRows('#app',LIVE.map(it=>({分類:name[it.c],品牌:it.b||'',商品:it.n,價格:it.p?'NT$'+it.p:'請洽賣場'}))));
 route();
 }
+</script>
+<script>
+/* ===== 流量統計事件 =====
+   只記錄「看了什麼、點了什麼」，不送出姓名、電話、門市等個資。未設定 GA_ID 時整段不動作。 */
+(function(){
+  if(!window.GA_ID||!window.gtag)return;
+  var send=function(n,p){try{gtag('event',n,p||{})}catch(e){}};
+  var txt=function(el){return el?el.textContent.trim().slice(0,100):''};
+  var hashOf=function(){return location.hash.slice(1)};
+  /* 1. 頁面瀏覽：首頁、分類、商品、購物車都各算一次 */
+  function pv(){
+    var h=hashOf(),title,type;
+    if(!h){title='首頁';type='home'}
+    else if(h==='cart'){title='購物車';type='cart'}
+    else if(h.indexOf('p/')===0){var nm=txt(document.querySelector('#app .pd h1'));title='商品｜'+(nm||h);type='product'}
+    else{title='分類｜'+(txt(document.querySelector('#app .chead h1'))||h);type='category'}
+    send('page_view',{page_title:title,page_location:location.href,page_path:'/'+(h||''),page_type:type});
+    if(type==='product'){
+      var nm2=txt(document.querySelector('#app .pd h1')),br=txt(document.querySelector('#app .pd .br'));
+      send('view_item',{items:[{item_id:h.slice(2),item_name:nm2,item_brand:br}]});
+    }
+  }
+  /* 等網站本身先換好畫面再記錄 */
+  addEventListener('hashchange',function(){setTimeout(pv,0)});
+  if(document.readyState==='complete')setTimeout(pv,0);else addEventListener('load',function(){setTimeout(pv,0)});
+  /* 2. 點擊：加入購物車、LINE 下單、加 LINE 好友、複製訂單、熱門關鍵字 */
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    var add=t.closest('button.add[data-k]');
+    if(add){
+      var box=add.closest('.card')||add.closest('.pd');
+      var nm=box?txt(box.querySelector('.nm')||box.querySelector('h1')):'';
+      send('add_to_cart',{items:[{item_id:add.dataset.k,item_name:nm,item_brand:box?txt(box.querySelector('.br')):''}]});
+      return;
+    }
+    if(t.closest('#ln')){send('line_order',{});return}            /* 用 LINE 傳送訂單 */
+    if(t.closest('#cp')){send('copy_order',{});return}             /* 複製訂單 */
+    if(t.closest('.linebox')){send('line_add_friend',{});return}   /* 加 LINE 好友 */
+    var qk=t.closest('.qk button[data-q]');
+    if(qk){send('hot_keyword',{keyword:qk.dataset.q});return}      /* 熱門關鍵字 */
+  },true);
+  /* 3. 產生訂單（只記次數與件數，不記收件資料；真的產生訂單才算） */
+  document.addEventListener('submit',function(e){
+    if(!e.target||e.target.id!=='of')return;
+    var before=txt(document.getElementById('ot'));
+    var n=0,chk=setInterval(function(){var o=document.getElementById('out'),now=txt(document.getElementById('ot'));
+      if(o&&!o.hidden&&now&&now!==before){clearInterval(chk);send('generate_order',{items_count:Number(txt(document.getElementById('cc')))||0})}
+      else if(++n>15)clearInterval(chk); /* 3 秒內沒產生訂單（例如表單沒填完被擋下）就不計 */
+    },200);
+  },true);
+  /* 4. 搜尋：停止打字 1.5 秒後記錄一次關鍵字 */
+  var qt;document.addEventListener('input',function(e){
+    if(!e.target||e.target.id!=='q')return;
+    clearTimeout(qt);var v=e.target.value.trim();
+    if(v)qt=setTimeout(function(){send('search',{search_term:v.slice(0,50)})},1500);
+  },true);
+})();
 </script>
 </body>
 </html>
